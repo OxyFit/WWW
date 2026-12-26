@@ -1,0 +1,76 @@
+# Demo data management
+
+The platform administrator can import, restore, delete and schedule a clearly marked demo dataset from **System → Demo Data Management**. It is designed for demos and training without risking genuine business records.
+
+## What gets created
+
+The default demo batch creates exactly **five records** in each applicable category, with valid relationships between them:
+
+- Members and attendance
+- Fee payments and ledger entries
+- Vendors and expenses
+- Training schedules, batches and batch members
+- Enquiries
+- Belt exam applications
+- Pending admissions
+
+Every demo row carries `isDemo = 1` and a unique `demoBatchId`, and belongs to the selected organisation. Demo batches and recent runs are recorded separately in `demo_data_batches` and `demo_data_runs`.
+
+## Actions
+
+| Action | Effect |
+| --- | --- |
+| **Import Demo Data** | Replaces the active demo batch with a fresh one. |
+| **Restore Default Demo Data** | Recreates the default dataset immediately. |
+| **Run Restoration Now** | Runs the same idempotent restoration used by the hourly scheduler. |
+| **Delete Demo Data** | Deletes only rows marked as demo for the current organisation. |
+| **Save Demo Settings** | Enables or disables automatic hourly restoration. |
+
+Deletion is scoped to `isDemo = 1` and the active batch/organisation, and runs in a transaction in dependency-safe order (memberships before batches and members, expenses before vendors, linked records before parents). Genuine records, users, configuration and production data are never modified.
+
+## Automatic hourly restoration
+
+When enabled, a short-lived database lock prevents two runs from overlapping. The scheduler runs through:
+
+- `php api/cron.php` from the hosting cron (recommended hourly).
+- `GET/POST /api/cron/demo-restore` with the `X-Cron-Secret` header, CLI, or an authenticated administrator session.
+- The manual **Run Restoration Now** button.
+
+A scheduled run only recreates the demo batch when it is due, so running the cron more often than once per hour does not duplicate records. Results, timestamps, errors and the next scheduled run are shown in the status cards and recent-runs table.
+
+> [!NOTE]
+> Automatic restoration applies to organisations with an active demo batch and the setting enabled. If no demo batch exists, the scheduler skips the run rather than creating demo data unexpectedly.
+
+## Hosted demo tenant (`demo.oxyfit.app`)
+
+`demo.oxyfit.app` is an isolated OxyFit SaaS organisation (code `demo`, id `demo`) on the same application deployment as the tenant workspaces. It never serves the public website and never redirects to `oxyfit.org`. The demo host resolves to this organisation from the central domain configuration, so browsers and mobile clients see only demo-tenant branding and data.
+
+Provision or refresh it from the server CLI (requires an already-installed database):
+
+```bash
+OXYFIT_DEMO_ADMIN_PASSWORD='...' \\
+OXYFIT_DEMO_MANAGER_PASSWORD='...' \\
+OXYFIT_DEMO_TRAINER_PASSWORD='...' \\
+OXYFIT_DEMO_MEMBER_PASSWORD='...' \\
+php scripts/setup_demo_tenant.php --show
+```
+
+The script is idempotent and creates/updates:
+
+- the `demo` institution with default OxyFit branding (`#DA092D`, default logo) and subdomain mapping `demo.oxyfit.app`;
+- two branches (`HQ`, `KORA`) for branch-isolation demonstrations;
+- demo accounts `demo.admin` (tenant administrator), `demo.manager` (global manager), `demo.trainer` (instructor) and `demo.member` (linked member);
+- the controlled demo dataset (five records per category, all marked as demo) and enables automatic hourly restoration.
+
+Passwords are read from the `OXYFIT_DEMO_*_PASSWORD` environment variables. When an account is first created without an env password, a random password is generated and printed once by `--show`; only a bcrypt hash is stored. Re-run with `--force` to reset passwords from env values and replace the demo dataset. `--no-data` skips the dataset import.
+
+Set `OXYFIT_DEMO_LOGIN_HINT` (or the `demoLoginHint` config key) to the public instructions shown on the demo host login card, for example the published demo usernames and workspace note. Do not publish the tenant administrator or platform-administrator credentials. For a public demo, create a read-only member or front-desk demo account if you do not want visitors to see management screens.
+
+Reset and restore the hosted demo dataset at any time with either option:
+
+- **System → Demo Data Management → Restore Default Demo Data / Run Restoration Now** (platform administrator), or
+- `php scripts/setup_demo_tenant.php --force` (resets accounts and dataset), or
+- the scheduled `api/cron.php` / `/api/cron/demo-restore` hourly restoration.
+
+> [!TIP]
+> Keep a separate database or database user for the demo host if possible, and never seed real customer data into the demo organisation. Demo rows are marked `isDemo = 1` and reset operations only touch marked demo rows.

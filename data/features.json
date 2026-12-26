@@ -1,0 +1,272 @@
+{
+  "categories": [
+    {
+      "id": "members",
+      "icon": "groups",
+      "title": "Members & Admissions",
+      "summary": "One live record for every member, from first enquiry to renewal.",
+      "items": [
+        {
+          "name": "Member directory",
+          "description": "Search, filter and sort members by plan, level, branch, account status or pending dues. Click any row to open the full profile."
+        },
+        {
+          "name": "Online admission form",
+          "description": "Share a public admission link. Applicants fill in their details and documents, and staff approve or reject them in the Applications Console."
+        },
+        {
+          "name": "Plans, levels and custom fees",
+          "description": "Set your own registration, monthly, quarterly, half-yearly and yearly prices. Give individual members a custom monthly fee when needed."
+        },
+        {
+          "name": "Bulk import and export",
+          "description": "Import existing members from CSV. Export the directory to CSV or Excel whenever you need it."
+        },
+        {
+          "name": "Wording that fits your business",
+          "description": "Labels follow your business type — for example Fitness Level for gyms or Belt for martial-arts academies."
+        }
+      ]
+    },
+    {
+      "id": "attendance",
+      "icon": "event_available",
+      "title": "Attendance & Check-in",
+      "summary": "Fast daily check-ins for members and staff, without extra hardware.",
+      "items": [
+        {
+          "name": "QR check-in kiosk",
+          "description": "Members scan the QR code on their ID card at the front desk, or staff enter an ID to log attendance in seconds."
+        },
+        {
+          "name": "One attendance screen",
+          "description": "Switch between Members and Staff tabs to mark Present, Half-Day or Absent, or mark everyone present at once."
+        },
+        {
+          "name": "Holiday notices",
+          "description": "Announce closures to members by email and WhatsApp from the attendance screen."
+        },
+        {
+          "name": "History and export",
+          "description": "Every member sees their own attendance history. Staff can export daily attendance to CSV."
+        }
+      ]
+    },
+    {
+      "id": "classes",
+      "icon": "calendar_month",
+      "title": "Classes & Schedules",
+      "summary": "Plan sessions and keep instructors and members on the same page.",
+      "items": [
+        {
+          "name": "Training schedule",
+          "description": "Create weekly sessions with timings, branch and instructor. Members see the schedule in their portal."
+        },
+        {
+          "name": "Instructor view",
+          "description": "Instructors see their own sessions and can mark attendance for their classes."
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "icon": "payments",
+      "title": "Fees, Payments & Receipts",
+      "summary": "Collect fees online and at the desk, with receipts that look professional.",
+      "items": [
+        {
+          "name": "UPI, net banking and bank transfer",
+          "description": "Members pay from their portal. No UTR is needed — they tap \"I have paid\" and watch the status change from Verifying to Approved."
+        },
+        {
+          "name": "Payment verification",
+          "description": "Staff review submitted payments in one queue and approve or reject them. Nothing is marked paid until it is verified."
+        },
+        {
+          "name": "Partial payments with approval",
+          "description": "Members can request to pay a different amount. A manager or administrator approves or declines it first."
+        },
+        {
+          "name": "GST tax invoices",
+          "description": "Turn on tax with your GSTIN and rate. Receipts then show the taxable value and the CGST/SGST split."
+        },
+        {
+          "name": "Dues tracking and reminders",
+          "description": "See who owes what at a glance and send reminders by email or WhatsApp."
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "icon": "account_balance_wallet",
+      "title": "Finance & Ledger",
+      "summary": "Know your collections, expenses and net position for any period.",
+      "items": [
+        {
+          "name": "Finance overview",
+          "description": "Filter by this month, last month, 90 days, this year or all time. Clickable summary cards and a six-month trend chart."
+        },
+        {
+          "name": "Expenses and vendors",
+          "description": "Record expenses against vendors and categories so the ledger shows the true picture."
+        },
+        {
+          "name": "Staff salaries and payslips",
+          "description": "Record salary payments and generate payslips for each staff member."
+        },
+        {
+          "name": "Ledger export",
+          "description": "Search the ledger and export it for your accountant."
+        }
+      ]
+    },
+    {
+      "id": "crm",
+      "icon": "handshake",
+      "title": "Enquiries & CRM",
+      "summary": "Turn walk-ins, calls and website enquiries into members.",
+      "items": [
+        {
+          "name": "Lead pipeline",
+          "description": "Track every enquiry through New, Follow-up, In Progress, Interested, Converted or Lost."
+        },
+        {
+          "name": "Follow-up reminders",
+          "description": "Set a follow-up date and owner so no lead is forgotten."
+        },
+        {
+          "name": "Convert to admission",
+          "description": "Convert an interested lead into a member without typing their details again."
+        }
+      ]
+    },
+    {
+      "id": "communication",
+      "icon": "forum",
+      "title": "Email, WhatsApp & Automation",
+      "summary": "Reach members on the channels they actually read.",
+      "items": [
+        {
+          "name": "Email (SMTP)",
+          "description": "Send from your own mailbox using Gmail, Zoho, Outlook, Hostinger or any SMTP server."
+        },
+        {
+          "name": "WhatsApp",
+          "description": "Use the official Meta Cloud API, or link your business number by scanning a QR code. Log out every linked device in one click."
+        },
+        {
+          "name": "Message templates",
+          "description": "Edit email and WhatsApp templates with variables such as the member's name, amount due and receipt link."
+        },
+        {
+          "name": "Notification center and workflows",
+          "description": "Track every message, retry failures and automate routine messages such as fee reminders."
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "icon": "badge",
+      "title": "Staff, Branches & Access",
+      "summary": "Run one location or many, with the right access for every role.",
+      "items": [
+        {
+          "name": "Multiple branches",
+          "description": "Add branches with their own contacts. Managers work across permitted branches with a single branch switcher."
+        },
+        {
+          "name": "Roles and permissions",
+          "description": "Ready-made roles — Administrator, Global Manager, Branch Manager, Front Desk, Trainer, Viewer and Member — with permissions you can adjust."
+        },
+        {
+          "name": "Staff directory and profiles",
+          "description": "Every staff member has a profile with employment details, salary history, ID card and account actions."
+        }
+      ]
+    },
+    {
+      "id": "idcards",
+      "icon": "id_card",
+      "title": "ID Cards & Verification",
+      "summary": "Branded digital ID cards that anyone can verify.",
+      "items": [
+        {
+          "name": "Digital ID cards",
+          "description": "Generate member and staff ID cards with photo, ID and QR code. Download, print or share them from the profile."
+        },
+        {
+          "name": "Public QR verification",
+          "description": "Scanning the QR code opens a verification page showing the card holder's status."
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "icon": "smartphone",
+      "title": "Member Portal",
+      "summary": "Self-service for members on any phone or computer.",
+      "items": [
+        {
+          "name": "Profile and ID card",
+          "description": "Members view their profile, plan and digital ID card."
+        },
+        {
+          "name": "Fees and online payment",
+          "description": "See dues, pay online and download receipts."
+        },
+        {
+          "name": "Attendance and schedule",
+          "description": "Check attendance history and upcoming sessions."
+        },
+        {
+          "name": "Support tickets",
+          "description": "Raise a question or issue and follow its progress."
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "icon": "monitoring",
+      "title": "Dashboards, Reports & Audit",
+      "summary": "Every role starts the day with the numbers that matter to them.",
+      "items": [
+        {
+          "name": "Role dashboards",
+          "description": "Members, revenue, dues, expenses and today's attendance at a glance, filtered to the user's branches."
+        },
+        {
+          "name": "Data export center",
+          "description": "Export members, payments, attendance and more to CSV or Excel."
+        },
+        {
+          "name": "Audit logs",
+          "description": "See who changed what and when across the system."
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "icon": "verified_user",
+      "title": "Security & Reliability",
+      "summary": "Built to protect member data from day one.",
+      "items": [
+        {
+          "name": "Secure sign-in",
+          "description": "Password rules, forced password change on first login, account lockout after repeated failures and optional two-factor authentication."
+        },
+        {
+          "name": "Organisation isolation",
+          "description": "Every organisation's data is kept separate, and every action is checked against the user's role."
+        },
+        {
+          "name": "Safe payments",
+          "description": "Card details are never stored. Payments are confirmed by staff verification or a signed gateway notification — never by a browser redirect alone."
+        },
+        {
+          "name": "Your data stays yours",
+          "description": "Export members, payments and attendance whenever you want, in standard CSV or Excel files."
+        }
+      ]
+    }
+  ]
+}

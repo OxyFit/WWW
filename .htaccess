@@ -1,0 +1,84 @@
+# OxyFit product website. Works both inside the app (/public/) and when this folder is
+# uploaded on its own as a site's document root. All paths are relative to this folder.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Canonical public host: legacy www.oxyfit.app and bare oxyfit.org always 301 to
+    # https://www.oxyfit.org (preserving path/query). Local hosts are skipped.
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
+    RewriteCond %{HTTP_HOST} ^(www\.oxyfit\.app|oxyfit\.org)(:[0-9]+)?$ [NC]
+    RewriteRule ^ https://www.oxyfit.org%{REQUEST_URI} [R=301,L,NE]
+
+    # Enforce HTTPS outside localhost (proxy-terminated TLS reports X-Forwarded-Proto).
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Website hosted on its own domain: old /public/... links go to the same page at the root.
+    # (Inside the app this folder *is* /public/, so these paths never start with "public".)
+    RewriteCond %{REQUEST_URI} ^(.*/)public(/(.*))?$
+    RewriteRule ^public(/.*)?$ %1%3 [R=301,L]
+
+    # Internal files are never served (shown as "Page not found").
+    RewriteRule ^_layout(\.php)?$ 404.php [L]
+    RewriteRule ^_domains(\.php)?$ 404.php [L]
+    RewriteRule ^_[^/]*\.php$ 404.php [L]
+    RewriteRule ^\. - [F,L]
+
+    # Documentation source files are never served directly.
+    RewriteRule ^docs/(content|manifest\.php)(/|$) 404.php [L]
+    RewriteRule ^docs/.*\.(md|json)$ 404.php [L]
+    RewriteRule ^docs/index\.php$ /docs [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^\s?]*/docs/index\.php[\s?]
+    RewriteCond %{REQUEST_URI} ^(.*/)docs/index\.php$
+    RewriteRule ^docs/index\.php$ %1docs [R=301,L]
+    RewriteRule ^docs/.*\.(php|html?)$ 404.php [L]
+
+    # Old addresses with .php / .html redirect to the clean form (GET/HEAD only so form
+    # posts keep working; THE_REQUEST stops the internal rewrite below from looping).
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^\s?]*/index\.(php|html)[\s?]
+    RewriteCond %{REQUEST_URI} ^(.*/)index\.(php|html)$
+    RewriteRule ^index\.(php|html)$ %1 [R=301,L]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^\s?]*/[a-z\-]+\.(php|html)[\s?]
+    RewriteCond %{REQUEST_URI} ^(.*/)([a-z\-]+)\.(php|html)$
+    RewriteRule ^[a-z\-]+\.(php|html)$ %1%2 [R=301,L]
+
+    # Trailing slash on a page name -> without it
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} ^(.*/)([a-z\-]+)/$
+    RewriteRule ^[a-z\-]+/$ %1%2 [R=301,L]
+
+    # Real files and folders (assets, data, images) are served as-is.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Clean page address -> its PHP file
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^([a-z\-]+)$ $1.php [L]
+
+    # Documentation routes (extension-free, including nested paths) -> docs front controller
+    RewriteRule ^docs(/.*)?$ docs/index.php [L,QSA]
+
+    # Anything else gets the website's own "Page not found" page.
+    RewriteRule ^ 404.php [L]
+</IfModule>
+
+# Security headers for the product website (shared hosting / standalone deployment).
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https:; form-action 'self' https:"
+</IfModule>
