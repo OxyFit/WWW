@@ -68,7 +68,8 @@ return json_decode(<<<'JSON'
       "topics": [
         "data-export-backup",
         "security-privacy",
-        "troubleshooting"
+        "troubleshooting",
+        "release-compatibility"
       ]
     },
     {
@@ -349,10 +350,67 @@ return json_decode(<<<'JSON'
       "summary": "Versioned API surface, token authentication with refresh rotation, RBAC scoping, devices, push readiness and compatibility rules.",
       "file": "api-native-readiness.md",
       "categoryTitle": "Deployment & tenancy"
+    },
+    "release-compatibility": {
+      "title": "Version history & release compatibility",
+      "category": "reference",
+      "icon": "verified",
+      "summary": "Shared ecosystem release identifier, per-project version compatibility matrix and documented upgrade paths.",
+      "file": "release-compatibility.md",
+      "categoryTitle": "Data & help"
     }
   },
-  "currentVersion": "2.0.0",
+  "currentVersion": "2.1.0",
   "versions": [
+    {
+      "version": "2.1.0",
+      "date": "2026-12-27",
+      "status": "Current",
+      "type": "Feature and rebuild release",
+      "ecosystemRelease": "2026.12.27",
+      "summary": "Second full ecosystem rebuild: historical subscription pricing and branch calculator restored, Public site streamlined, Docs and Legal unified with the Public design system, and coordinated release metadata introduced.",
+      "features": [
+        "Public pricing restored from the verified historical pricing presentation with Monthly (Rs 1,799 base), 3-month, 6-month and Yearly billing cycles and all features included in every cycle",
+        "Backend-validated branch pricing calculator with included branch, additional branch charges, configurable branch packages (including the 3-branch 10% discount tier), applicable tax and enterprise enquiry state",
+        "Authorised platform pricing management for administrators and configured pricing managers with version history and immutable subscription pricing snapshots",
+        "Public website header navigation restricted to Contact, About and Bug Tracker while retaining Home, Pricing, Bug Tracker, About, Contact and redirect routes",
+        "Shared ecosystem release identifier and four-project compatibility matrix documented alongside per-project release metadata and changelogs",
+        "Documentation and Legal headers, footers, typography, colour tokens and components unified with the Public product website"
+      ],
+      "improvements": [
+        "Footer logo enlarged approximately 40% with consistent branding, Documentation link, CONZEX copyright wording and CIN across Public, Docs and Legal",
+        "Legal policy links removed from the Legal main header and kept only in the footer copyright/legal section; duplicate ownership blocks removed from Legal content",
+        "Docs and Legal now use Plus Jakarta Sans, the OxyFit colour system, shared header/footer layout and the global maximum 10px corner radius",
+        "Public obsolete marketing and duplicate legal pages removed, dead links replaced and pricing enquiry links prefill the contact form",
+        "Docs buttons, version history notes and compatibility links refined; search, breadcrumbs, on-page contents, prev/next navigation and image lightbox preserved",
+        "Footer mobile-app promotional store badges removed from the Public footer while Core mobile app infrastructure remains intact"
+      ],
+      "fixes": [
+        "Restored historical pricing figures and billing cycle labels from verified Public history instead of arbitrary pricing",
+        "Corrected Public clean-URL checks, stale navigation references and obsolete footer links",
+        "Fixed stale Docs call-to-action styling and the obsolete pricing/FAQ link on the documentation home",
+        "Removed duplicate company ownership and CIN blocks outside the footer copyright section"
+      ],
+      "security": [
+        "Public pricing quotes are recalculated and validated server-side; client-supplied totals are ignored",
+        "Platform pricing management is restricted server-side to root, tenant administrators and explicitly configured pricing managers",
+        "Subscription snapshots preserve the pricing version and issued amounts when pricing configuration later changes",
+        "Pricing configuration updates are audit logged and partial updates preserve omitted configuration keys"
+      ],
+      "breakingChanges": [
+        "Public header navigation contains only Contact, About and Bug Tracker",
+        "Obsolete public routes (/product, /features, /solutions, /company, /faq, /support, /demo, /services, /privacy, /terms, /cookie) now return 404; legal policies are served from legal.oxyfit.org",
+        "Legal header no longer exposes legal policy links; policy navigation remains in the Legal sidebar and Terms/Privacy/Cookies remain in the footer legal section",
+        "Additional-branch pricing requires an authorised administrator or pricing manager to configure the per-branch rate before multi-branch quotes can be calculated"
+      ],
+      "migrations": [
+        "No destructive database schema migration; existing schema remains compatible",
+        "Platform pricing configuration gains branchPackages, pricingManagers, cycle price labels and version history; saved configuration is normalised with defaults",
+        "Existing subscriptions and invoices keep their stored snapshots and amounts; new snapshots record pricingVersion"
+      ],
+      "compatibility": "PHP 8.1+ with MySQL 8 / MariaDB 10.4+ or SQLite for local testing; Apache, LiteSpeed or cPanel-compatible hosting. No Node server, Redis or Docker required. Public website, Docs and Legal are independently deployable static/PHP projects with no shared database dependency.",
+      "url": ""
+    },
     {
       "version": "2.0.0",
       "date": "2026-12-26",
@@ -396,6 +454,15 @@ return json_decode(<<<'JSON'
       "compatibility": "PHP 8.1+ with MySQL 8 / MariaDB 10.4+ or SQLite for local testing; Apache, LiteSpeed or cPanel-compatible hosting. No Node server, Redis or Docker required.",
       "url": ""
     }
-  ]
+  ],
+  "ecosystemRelease": "2026.12.27",
+  "releaseDate": "2026-12-27",
+  "projectVersions": {
+    "core": "2.1.0",
+    "public": "2.1.0",
+    "docs": "2.1.0",
+    "legalSite": "1.1.0",
+    "legalPolicy": "1.0"
+  }
 }
 JSON, true);

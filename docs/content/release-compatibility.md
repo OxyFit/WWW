@@ -1,0 +1,60 @@
+## Shared ecosystem releases
+
+OxyFit Core, the Public Website, Documentation and the Legal Site are independently versioned and deployed from four separate repositories. Every coordinated release train has one shared **ecosystem release identifier** so operators can confirm which four project versions are designed to run together.
+
+This page records the verified release history and compatibility matrix. Only releases with genuine dates and metadata in the repositories are listed; historical pre-2.0 workspace releases are not invented into this matrix.
+
+## Release compatibility matrix
+
+| Ecosystem release | Release date | Core | Public website | Docs | Legal site | Legal policy set |
+| --- | --- | --- | --- | --- | --- | --- |
+| `2026.12.27` (current) | 2026-12-27 | 2.1.0 | 2.1.0 | 2.1.0 | 1.1.0 | 1.0 (independent) |
+| `2026.12.25` | 2026-12-25 | 2.0.0 | 2.0.0 | 2.0.0 | 1.0.0 | 1.0 (independent) |
+
+### What belongs together
+
+- **Ecosystem release `2026.12.27`** — deploy Core `2.1.0`, Public Website `2.1.0`, Docs `2.1.0` and Legal Site `1.1.0`. The Legal policy set remains version `1.0` because policy versions are independent from website software versions.
+- **Ecosystem release `2026.12.25`** — previous verified release: Core `2.0.0`, Public Website `2.0.0`, Docs `2.0.0`, Legal Site `1.0.0` and Legal policy set `1.0`.
+- Each project updates independently; a fix to one project does not force a version bump in the other three. When two projects change together, they share a new ecosystem release identifier documented in this matrix.
+
+## Versioning rules
+
+- **Core** uses semantic versions in `version.txt` and `config/release_metadata.json`; release notes live in `config/release_notes.json` and `CHANGELOG.md`.
+- **Public Website**, **Docs** and **Legal Site** each carry their own `VERSION`, `release.json` and `CHANGELOG.md` in their repository roots.
+- **Legal policy versions** are versioned separately in `legal/manifest.php` (`version`, `effectiveDate`, `lastUpdated`, `revisions`). The Legal site release (`siteVersion`) never overwrites or implies approval of a policy version.
+- **Docs** displays the current documentation version and the verified project versions with the ecosystem release identifier on the documentation home.
+
+## Release history
+
+### Ecosystem `2026.12.27` — 2026-12-27
+
+- **Core 2.1.0** — restored historical public pricing (₹1,799 monthly base; 3-month ₹5,099; 6-month ₹9,699; Yearly ₹17,990), backend-validated branch calculator with configurable branch packages and the 3-branch 10% discount tier, authorised pricing management with version history and audit logging, and immutable subscription pricing snapshots.
+- **Public Website 2.1.0** — historical pricing presentation restored, branch calculator and Enterprise enquiry state added, header navigation limited to Contact, About and Bug Tracker, obsolete routes removed, footer rebuilt with approximately 40% larger logo, Documentation link, accurate CONZEX copyright/CIN and legal links in the footer legal section. Mobile app store badges removed from the footer.
+- **Docs 2.1.0** — new version history and compatibility topic, Public-matched header/footer and typography, corrected home call-to-action link and button components. Search, breadcrumbs, on-page contents, prev/next navigation and image lightbox remain available.
+- **Legal Site 1.1.0 (policy set 1.0)** — Public-matched header/footer, all legal policy links removed from the main header, policy navigation retained in the sidebar and Terms/Privacy/Cookies kept only in the footer legal section, duplicate ownership blocks removed and exact copyright/CIN moved to the footer. All separate policy URLs and print support remain active. Policies remain **Draft for legal review**.
+
+### Ecosystem `2026.12.25` — 2026-12-25
+
+- **Core 2.0.0** — guided setup wizard, strict domain separation, demo data management, module gating, central branding, platform pricing foundation, dynamic forms, Personal Training, lifetime BMI analytics, helpdesk and earlier security hardening.
+- **Public Website 2.0.0** — separated public website baseline with enquiry-led pages, Bug Tracker and shared domain configuration.
+- **Docs 2.0.0** — 33 topic documentation portal with deployment/tenancy guides, version history, on-page TOC, callouts and search.
+- **Legal Site 1.0.0 (policy set 1.0)** — initial OxyFit-specific draft policy set and standalone legal site.
+
+## Upgrade and migration requirements
+
+- No destructive database schema migration is required for `2.1.0`. Existing schema, members, subscriptions, invoices and snapshots remain compatible.
+- Platform pricing configuration is normalised with branch packages, pricing managers, fixed cycle prices, labels and version history defaults. Existing saved pricing configuration is preserved where present.
+- The branch additional-branch rate is not invented during upgrade. An authorised administrator or configured pricing manager must set the approved per-branch rate in **System → Platform Pricing** before multi-branch quotes can be calculated; single-branch base plans work immediately.
+- Previously issued subscription snapshots keep their stored pricing version and amounts after later pricing configuration changes.
+- Obsolete Public routes removed in `2.1.0` (`/product`, `/features`, `/solutions`, `/company`, `/faq`, `/support`, `/demo`, `/services`, `/privacy`, `/terms`, `/cookie`) now return 404. Update bookmarks to Pricing, About, Contact, Bug Tracker or the Docs/Legal domains.
+
+## Compatibility and hosting requirements
+
+- **Core** — PHP 8.1+ with MySQL 8 / MariaDB 10.4+ or SQLite for local testing; Apache, LiteSpeed or cPanel-compatible hosting. No Node server, Redis or Docker required.
+- **Public / Docs / Legal** — static assets plus PHP 8.1+ front controllers for Docs/Legal; Apache/LiteSpeed with the bundled `.htaccess`. They require no database, build step, Node.js, Redis or daemon and do not duplicate Core business logic.
+- **Domains** — Public `www.oxyfit.org`, Docs `docs.oxyfit.org`, Legal `legal.oxyfit.org`, SaaS/demo `oxyfit.app` / `demo.oxyfit.app`; host validation and canonical redirects are enforced by the central domain configuration.
+
+## Verification
+
+- Release archives are built by `scripts/package-release.sh`; each archive carries its project's own version and metadata.
+- Release tags and commit hashes are recorded in the repositories and in the release delivery report.

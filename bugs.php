@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/_layout.php';
-oxyPublicHeader(['file' => 'bugs', 'active' => 'company', 'suffix' => 'Bug Tracker', 'description' => 'Report a problem with the OxyFit public website or product using the public Bug Tracker.']);
+oxyPublicHeader(['file' => 'bugs', 'active' => 'bugs', 'suffix' => 'Bug Tracker', 'description' => 'Report a problem with the OxyFit public website or product using the public Bug Tracker.']);
 $bugTypes = ['Website', 'Account & login', 'Payments', 'Mobile experience', 'Documentation', 'Other'];
 ?>
 <main id="main">
@@ -72,7 +72,7 @@ $bugTypes = ['Website', 'Account & login', 'Payments', 'Mobile experience', 'Doc
             </div>
             <div class="hp-field" aria-hidden="true"><label for="b-website">Leave this empty</label><input id="b-website" name="website" tabindex="-1" autocomplete="off"></div>
             <div class="form-foot">
-              <small>We use your email only to follow up on this report. See our <a href="privacy">privacy policy</a>.</small>
+              <small>We use your email only to follow up on this report. See our <a href="<?= oxyE(OXY_LEGAL_URL) ?>/privacy">privacy policy</a>.</small>
               <button type="submit" class="btn btn-primary" data-submit>Submit report</button>
             </div>
           </div>

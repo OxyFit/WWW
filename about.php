@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/_layout.php';
-oxyPublicHeader(['file' => 'about', 'active' => 'company', 'suffix' => 'About', 'description' => 'OxyFit builds simple, reliable membership management software for fitness and sports businesses.']);
+oxyPublicHeader(['file' => 'about', 'active' => 'about', 'suffix' => 'About', 'description' => 'OxyFit builds simple, reliable membership management software for fitness and sports businesses.']);
 ?>
 <main id="main">
   <section class="page-hero">
@@ -27,19 +27,7 @@ oxyPublicHeader(['file' => 'about', 'active' => 'company', 'suffix' => 'About', 
         <li><span class="material-symbols-outlined">check_circle</span>Your data stays yours, and you can export it whenever you like.</li>
         <li><span class="material-symbols-outlined">check_circle</span>Onboarding help is included, and email support is answered by real people.</li>
       </ul>
-    </div>
-  </section>
-
-
-  <section class="section" id="ownership">
-    <div class="container">
-      <div class="info-card ownership-card">
-        <span class="eyebrow">Ownership &amp; corporate details</span>
-        <h2>OxyFit is a product of CONZEX GLOBAL PRIVATE LIMITED</h2>
-        <p>OxyFit is a fitness and business management product of CONZEX GLOBAL PRIVATE LIMITED.</p>
-        <p class="ownership-meta"><strong>CIN: U62090PN2024PTC233073</strong> · <a class="text-link" href="https://www.conzex.com" target="_blank" rel="noopener">www.conzex.com</a></p>
-        <p class="ownership-links">Company legal pages: <a class="text-link" href="https://www.conzex.com/legal/privacy" target="_blank" rel="noopener">Privacy</a> · <a class="text-link" href="https://www.conzex.com/legal/terms" target="_blank" rel="noopener">Terms</a> · <a class="text-link" href="https://www.conzex.com/legal/cookies" target="_blank" rel="noopener">Cookies</a></p>
-      </div>
+      <p style="margin-top:24px"><a class="btn btn-primary" href="contact">Talk to our team</a> <a class="btn btn-ghost" href="pricing">See pricing</a></p>
     </div>
   </section>
 

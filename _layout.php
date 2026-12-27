@@ -196,26 +196,6 @@ function oxyPublicWhatsappUrl(): string {
     return 'https://wa.me/' . ltrim(oxyPublicContactPhoneE164(), '+');
 }
 
-/** Official store badge artwork. Badges only link to a verified listing when configured. */
-function oxyPublicStoreBadges(string $extraClass = ''): void {
-    $android = defined('OXY_ANDROID_APP_URL') ? trim((string)OXY_ANDROID_APP_URL) : '';
-    $ios = defined('OXY_IOS_APP_URL') ? trim((string)OXY_IOS_APP_URL) : '';
-    $playImg = 'assets/img/store/google-play.png';
-    $appleImg = 'assets/img/store/app-store.png';
-    echo '<div class="store-badges' . ($extraClass !== '' ? ' ' . oxyE($extraClass) : '') . '">';
-    if ($android !== '') {
-        echo '<a class="store-badge" href="' . oxyE($android) . '" target="_blank" rel="noopener" aria-label="Get OxyFit on Google Play"><img src="' . oxyE($playImg) . '" alt="Get OxyFit on Google Play" width="180" height="54" loading="lazy" decoding="async"></a>';
-    } else {
-        echo '<span class="store-badge is-unlinked"><img src="' . oxyE($playImg) . '" alt="Google Play badge — OxyFit Android listing coming soon" width="180" height="54" loading="lazy" decoding="async"></span>';
-    }
-    if ($ios !== '') {
-        echo '<a class="store-badge" href="' . oxyE($ios) . '" target="_blank" rel="noopener" aria-label="Download OxyFit on the App Store"><img src="' . oxyE($appleImg) . '" alt="Download on the App Store" width="180" height="54" loading="lazy" decoding="async"></a>';
-    } else {
-        echo '<span class="store-badge is-unlinked"><img src="' . oxyE($appleImg) . '" alt="App Store badge — OxyFit iOS listing coming soon" width="180" height="54" loading="lazy" decoding="async"></span>';
-    }
-    echo '</div>';
-}
-
 function oxyPublicMainBannerConfig(): array {
     $b = oxyPublicBranding();
     $cfg = $b['mainBannerConfig'] ?? [];
@@ -285,126 +265,6 @@ function oxyMoney($amount, string $symbol = '₹'): string {
         $whole = $rest . ',' . $last3;
     }
     return $symbol . $whole;
-}
-
-function oxyPublicMenuData(): array {
-    $features = oxyPublicData('features')['categories'] ?? [];
-    $solutions = oxyPublicData('solutions')['solutions'] ?? [];
-    $menu = [
-        'product' => [
-            'label' => 'Product',
-            'id' => 'mega-product',
-            'items' => array_map(static fn($c) => [
-                'href' => 'features#' . ($c['id'] ?? ''),
-                'icon' => $c['icon'] ?? 'bolt',
-                'title' => $c['title'] ?? '',
-                'desc' => $c['summary'] ?? '',
-            ], $features),
-            'aside' => [
-                'eyebrow' => 'All-in-one platform',
-                'heading' => 'One workspace for your whole business',
-                'text' => 'Members, attendance, fees, payments, CRM and WhatsApp work together on one shared member record.',
-                'buttons' => [
-                    ['label' => 'Product overview', 'href' => 'product', 'class' => 'btn btn-primary btn-sm'],
-                    ['label' => 'Explore all features', 'href' => 'features', 'class' => 'text-link'],
-                ],
-            ],
-        ],
-        'solutions' => [
-            'label' => 'Solutions',
-            'id' => 'mega-solutions',
-            'items' => array_map(static fn($s) => [
-                'href' => 'solutions#' . ($s['id'] ?? ''),
-                'icon' => $s['icon'] ?? 'apartment',
-                'title' => $s['title'] ?? '',
-                'desc' => $s['summary'] ?? '',
-            ], $solutions),
-            'aside' => [
-                'eyebrow' => 'Built for your business',
-                'heading' => 'One platform, set up your way',
-                'text' => 'OxyFit uses your own words for members, trainers and branches, and switches on the modules your business needs.',
-                'buttons' => [
-                    ['label' => 'Explore all solutions', 'href' => 'solutions', 'class' => 'btn btn-primary btn-sm'],
-                    ['label' => 'Book a demo', 'href' => 'demo', 'class' => 'text-link'],
-                ],
-            ],
-        ],
-        'pricing' => [
-            'label' => 'Pricing',
-            'href' => 'pricing',
-        ],
-        'company' => [
-            'label' => 'Company',
-            'id' => 'mega-company',
-            'items' => [
-                ['href' => 'about', 'icon' => 'apartment', 'title' => 'About OxyFit', 'desc' => 'Who we are and how we work'],
-                ['href' => 'company', 'icon' => 'corporate_fare', 'title' => 'Company', 'desc' => 'Our mission, values and contact details'],
-                ['href' => 'product', 'icon' => 'apps', 'title' => 'Product overview', 'desc' => 'How the platform fits together'],
-                ['href' => 'contact', 'icon' => 'mail', 'title' => 'Contact us', 'desc' => 'Sales, billing and technical help'],
-                ['href' => 'faq', 'icon' => 'help', 'title' => 'FAQ', 'desc' => 'Answers to common questions'],
-                ['href' => 'demo', 'icon' => 'calendar_month', 'title' => 'Book a demo', 'desc' => 'A free 30-minute walkthrough'],
-                ['href' => 'bugs', 'icon' => 'bug_report', 'title' => 'Bug Tracker', 'desc' => 'Report a public website or product issue'],
-                ['href' => 'privacy', 'icon' => 'shield_lock', 'title' => 'Privacy policy', 'desc' => 'How we handle your data'],
-                ['href' => 'terms', 'icon' => 'gavel', 'title' => 'Terms of service', 'desc' => 'Subscription terms'],
-                ['href' => 'cookie', 'icon' => 'cookie', 'title' => 'Cookie policy', 'desc' => 'How cookies are used'],
-            ],
-            'aside' => [
-                'eyebrow' => 'Talk to us',
-                'heading' => "We're here to help",
-                'contacts' => true,
-                'buttons' => [
-                    ['label' => 'Chat on WhatsApp', 'href' => oxyPublicWhatsappUrl(), 'class' => 'btn btn-primary btn-sm', 'external' => true],
-                    ['label' => 'Open live demo', 'href' => OXY_DEMO_URL, 'class' => 'text-link', 'external' => true],
-                ],
-            ],
-        ],
-    ];
-    return $menu;
-}
-
-/** Reusable mega-menu component for Product / Solutions / Company (desktop nav). */
-function oxyPublicMegaMenu(string $key, array $menu, string $activeKey): void {
-    $item = $menu[$key] ?? null;
-    if (!$item || empty($item['items'])) return;
-    $isActive = $activeKey === $key ? ' is-active' : '';
-    $id = $item['id'] ?? ('mega-' . $key);
-    $label = $item['label'] ?? ucfirst($key);
-    $aside = $item['aside'] ?? [];
-    ?>
-          <li class="nav-item" data-mega>
-            <button type="button" class="nav-trigger<?= $isActive ?>" aria-expanded="false" aria-controls="<?= oxyE($id) ?>"><?= oxyE($label) ?> <span class="material-symbols-outlined">expand_more</span></button>
-            <div class="mega" id="<?= oxyE($id) ?>" role="region" aria-label="<?= oxyE($label) ?>">
-              <div class="mega-inner mega-product">
-                <ul class="mega-grid<?= $key === 'company' ? ' mega-grid-4' : '' ?>" role="list">
-<?php foreach ($item['items'] as $link): ?>
-                  <li><a class="mega-link" href="<?= oxyE($link['href']) ?>">
-                    <span class="mega-ico"><span class="material-symbols-outlined"><?= oxyE($link['icon']) ?></span></span>
-                    <span><strong><?= oxyE($link['title']) ?></strong><small><?= oxyE($link['desc']) ?></small></span>
-                  </a></li>
-<?php endforeach; ?>
-                </ul>
-                <aside class="mega-aside">
-<?php if (!empty($aside['eyebrow'])): ?>
-                  <p class="eyebrow"><?= oxyE($aside['eyebrow']) ?></p>
-<?php endif; ?>
-<?php if (!empty($aside['heading'])): ?>
-                  <h3><?= oxyE($aside['heading']) ?></h3>
-<?php endif; ?>
-<?php if (!empty($aside['text'])): ?>
-                  <p><?= oxyE($aside['text']) ?></p>
-<?php endif; ?>
-<?php if (!empty($aside['contacts'])): ?>
-                  <p><a class="text-link" href="mailto:<?= oxyE(oxyPublicContactEmail()) ?>"><?= oxyE(oxyPublicContactEmail()) ?></a></p>
-                  <p>Call or WhatsApp <a class="text-link" href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>"><?= oxyE(oxyPublicContactPhone()) ?></a></p>
-<?php endif; ?>
-<?php foreach (($aside['buttons'] ?? []) as $btn): ?>
-                  <a href="<?= oxyE($btn['href']) ?>" class="<?= oxyE($btn['class'] ?? 'text-link') ?>"<?= !empty($btn['external']) ? ' target="_blank" rel="noopener"' : '' ?>><?= oxyE($btn['label']) ?><?php if (strpos((string)($btn['class'] ?? ''), 'text-link') !== false): ?> <span class="material-symbols-outlined">arrow_forward</span><?php endif; ?></a>
-<?php endforeach; ?>
-                </aside>
-              </div>
-            </div>
-          </li>
-<?php
 }
 
 /** Main website banner configured by the platform operator (stored centrally in config). */
@@ -516,9 +376,11 @@ function oxyPublicHeader(array $page): void {
     $slug = preg_replace('/\.php$/', '', (string)($page['file'] ?? ''));
     $canonical = !empty($page['canonical']) ? (string)$page['canonical'] : (OXY_PUBLIC_URL . '/' . ($slug === 'index' || $slug === '' ? '' : $slug));
     $GLOBALS['oxyPublicChrome'] = ['logo' => $logo, 'title' => $title];
-    $menu = oxyPublicMenuData();
-    $features = $menu['product']['items'] ?? [];
-    $solutions = $menu['solutions']['items'] ?? [];
+    $nav = [
+        'contact' => ['label' => 'Contact', 'href' => 'contact'],
+        'about' => ['label' => 'About', 'href' => 'about'],
+        'bugs' => ['label' => 'Bug Tracker', 'href' => 'bugs'],
+    ];
     $isActive = fn(string $key) => $active === $key ? ' is-active' : '';
     ?>
 <!DOCTYPE html>
@@ -569,48 +431,23 @@ function oxyPublicHeader(array $page): void {
 
       <nav class="main-nav" aria-label="Main">
         <ul class="nav-list" role="list">
-<?php oxyPublicMegaMenu('product', $menu, $active); ?>
-<?php oxyPublicMegaMenu('solutions', $menu, $active); ?>
-          <li class="nav-item"><a class="nav-trigger<?= $isActive('pricing') ?>" href="pricing">Pricing</a></li>
-<?php oxyPublicMegaMenu('company', $menu, $active); ?>
+<?php foreach ($nav as $key => $item): ?>
+          <li class="nav-item"><a class="nav-trigger<?= $isActive($key) ?>" href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= oxyE($item['label']) ?></a></li>
+<?php endforeach; ?>
         </ul>
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-demo btn-sm" href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a>
         <button type="button" class="nav-toggle" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><span class="material-symbols-outlined">menu</span></button>
       </div>
     </div>
 
     <div class="mobile-nav" id="mobile-nav" hidden>
-      <details class="m-group"><summary><?= oxyE($menu['product']['label']) ?> <span class="material-symbols-outlined">expand_more</span></summary>
-        <div class="m-links">
-<?php foreach ($features as $c): ?>
-          <a href="<?= oxyE($c['href']) ?>"><span class="material-symbols-outlined"><?= oxyE($c['icon']) ?></span><?= oxyE($c['title']) ?></a>
+<?php foreach ($nav as $key => $item): ?>
+      <a class="m-top<?= $isActive($key) ?>" href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= oxyE($item['label']) ?></a>
 <?php endforeach; ?>
-        </div>
-      </details>
-      <details class="m-group"><summary><?= oxyE($menu['solutions']['label']) ?> <span class="material-symbols-outlined">expand_more</span></summary>
-        <div class="m-links">
-<?php foreach ($solutions as $s): ?>
-          <a href="<?= oxyE($s['href']) ?>"><span class="material-symbols-outlined"><?= oxyE($s['icon']) ?></span><?= oxyE($s['title']) ?></a>
-<?php endforeach; ?>
-        </div>
-      </details>
-      <a class="m-top<?= $isActive('pricing') ?>" href="pricing">Pricing</a>
-      <details class="m-group"><summary><?= oxyE($menu['company']['label']) ?> <span class="material-symbols-outlined">expand_more</span></summary>
-        <div class="m-links">
-<?php foreach ($menu['company']['items'] as $c): ?>
-          <a href="<?= oxyE($c['href']) ?>"><span class="material-symbols-outlined"><?= oxyE($c['icon']) ?></span><?= oxyE($c['title']) ?></a>
-<?php endforeach; ?>
-        </div>
-      </details>
-      <div class="m-actions">
-        <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-demo">Live Demo</a>
-      </div>
     </div>
   </header>
-  <div class="mega-scrim" data-mega-scrim></div>
 <?php
     oxyPublicMainBanner();
 }
@@ -726,7 +563,7 @@ function oxyPublicContactForm(string $defaultType, string $heading, string $intr
                 </div>
                 <div class="hp-field" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
                 <div class="form-foot">
-                  <small>We reply from <a href="mailto:<?= oxyE(oxyPublicContactEmail()) ?>"><?= oxyE(oxyPublicContactEmail()) ?></a>, usually within one business day. See our <a href="privacy">privacy policy</a>.</small>
+                  <small>We reply from <a href="mailto:<?= oxyE(oxyPublicContactEmail()) ?>"><?= oxyE(oxyPublicContactEmail()) ?></a>, usually within one business day. See our <a href="<?= oxyE(OXY_LEGAL_URL) ?>/privacy">privacy policy</a>.</small>
                   <button type="submit" class="btn btn-primary" data-submit>Send message</button>
                 </div>
               </div>
@@ -742,15 +579,14 @@ function oxyPublicContactInfo(): void {
             <div class="info-row"><span class="material-symbols-outlined">mail</span><div><strong>Enquiries, demos &amp; support</strong><a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a><small>Sales, subscriptions, demos and product support</small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">call</span><div><strong>Phone / WhatsApp</strong><a href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>"><?= oxyE(oxyPublicContactPhone()) ?></a><small>Mon – Sat, 10 AM – 6 PM IST · <a href="<?= oxyE(oxyPublicWhatsappUrl()) ?>" target="_blank" rel="noopener">Chat on WhatsApp</a></small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">language</span><div><strong>Website</strong><a href="<?= oxyE(OXY_PUBLIC_URL) ?>"><?= oxyE($hostLabel) ?></a><small>Live demo: <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener"><?= oxyE(preg_replace('#^https?://#', '', OXY_DEMO_URL)) ?></a></small></div></div>
-            <div class="info-row"><span class="material-symbols-outlined">smartphone</span><div><strong>Mobile app</strong><small>Official mobile listings will be linked here once verified.</small><?php oxyPublicStoreBadges('store-badges-sm'); ?></div></div>
+            <div class="info-row"><span class="material-symbols-outlined">menu_book</span><div><strong>Documentation</strong><a href="<?= oxyE(OXY_DOCS_URL) ?>"><?= oxyE(preg_replace('#^https?://#', '', OXY_DOCS_URL)) ?></a><small>Setup guides, module help and troubleshooting</small></div></div>
           </aside>
 <?php
 }
 
 function oxyPublicFooter(): void {
     $chrome = $GLOBALS['oxyPublicChrome'] ?? ['logo' => 'assets/img/oxyfit-logo.png', 'title' => 'OxyFit'];
-    $features = array_slice(oxyPublicData('features')['categories'] ?? [], 0, 6);
-    $solutions = array_slice(oxyPublicData('solutions')['solutions'] ?? [], 0, 6);
+    $year = 2026;
     ?>
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -758,50 +594,45 @@ function oxyPublicFooter(): void {
         <img src="<?= oxyE($chrome['logo']) ?>" alt="<?= oxyE($chrome['title']) ?>" class="footer-logo">
         <p>Membership management software for gyms, studios and sports academies.</p>
         <a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>" class="footer-contact"><span class="material-symbols-outlined">mail</span><?= oxyE(oxyPublicEmail('enquiry')) ?></a>
-        <div class="footer-app">
-          <strong>Get the OxyFit mobile app</strong>
-          <?php oxyPublicStoreBadges('store-badges-footer'); ?>
-        </div>
         <a href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>" class="footer-contact"><span class="material-symbols-outlined">call</span><?= oxyE(oxyPublicContactPhone()) ?></a>
       </div>
       <div class="footer-col">
         <h4>Product</h4>
         <ul role="list">
-          <li><a href="product">Product overview</a></li>
-<?php foreach ($features as $c): ?>
-          <li><a href="features#<?= oxyE($c['id']) ?>"><?= oxyE($c['title']) ?></a></li>
-<?php endforeach; ?>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Solutions</h4>
-        <ul role="list">
-<?php foreach ($solutions as $s): ?>
-          <li><a href="solutions#<?= oxyE($s['id']) ?>"><?= oxyE($s['title']) ?></a></li>
-<?php endforeach; ?>
+          <li><a href="./">Home</a></li>
+          <li><a href="pricing">Pricing</a></li>
+          <li><a href="<?= oxyE(OXY_DOCS_URL) ?>">Documentation</a></li>
+          <li><a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4>Company</h4>
         <ul role="list">
-          <li><a href="about">About</a></li>
-          <li><a href="company">Company</a></li>
           <li><a href="contact">Contact</a></li>
-          <li><a href="faq">FAQ</a></li>
-          <li><a href="pricing">Pricing</a></li>
-          <li><a href="support">Support</a></li>
-          <li><a href="demo">Book a demo</a></li>
+          <li><a href="about">About</a></li>
           <li><a href="bugs">Bug Tracker</a></li>
-          <li><a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul role="list">
+          <li><a href="<?= oxyE(OXY_DOCS_URL) ?>">Documentation</a></li>
+          <li><a href="pricing#calculator">Branch calculator</a></li>
+          <li><a href="pricing#faq">Pricing FAQ</a></li>
+          <li><a href="<?= oxyE(OXY_DOCS_URL) ?>/release-compatibility">Compatibility matrix</a></li>
         </ul>
       </div>
     </div>
-    <div class="container footer-ownership">
-      <p>OxyFit is a fitness and business management product of <a href="https://www.conzex.com" target="_blank" rel="noopener">CONZEX GLOBAL PRIVATE LIMITED</a>. <span>CIN: U62090PN2024PTC233073</span></p>
-    </div>
     <div class="container footer-bottom">
-      <p>&copy; <?= date('Y') ?> <?= oxyE($chrome['title'] ?? 'OxyFit') ?>. All rights reserved.</p>
-      <nav aria-label="Legal"><a href="<?= oxyE(OXY_LEGAL_URL) ?>/privacy">Privacy</a><a href="<?= oxyE(OXY_LEGAL_URL) ?>/terms">Terms</a><a href="<?= oxyE(OXY_LEGAL_URL) ?>/cookies">Cookies</a><a href="contact">Contact</a><a href="faq">FAQ</a><a href="pricing">Pricing</a></nav>
+      <div class="footer-legal">
+        <p>© <?= $year ?> CONZEX. All rights reserved. Use of this site signifies your acceptance of CONZEX's terms and privacy practices. CONZEX is a brand of CONZEX GLOBAL PRIVATE LIMITED. All other trademarks remain the property of their respective owners.</p>
+        <p class="footer-cin">CIN: U62090PN2024PTC233073</p>
+      </div>
+      <nav class="footer-legal-links" aria-label="Legal">
+        <a href="<?= oxyE(OXY_LEGAL_URL) ?>/terms">Terms</a>
+        <a href="<?= oxyE(OXY_LEGAL_URL) ?>/privacy">Privacy</a>
+        <a href="<?= oxyE(OXY_LEGAL_URL) ?>/cookies">Cookies</a>
+      </nav>
     </div>
   </footer>
   <script src="assets/site.js" defer></script>

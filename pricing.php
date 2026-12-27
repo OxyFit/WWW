@@ -1,6 +1,12 @@
 <?php
 require __DIR__ . '/_layout.php';
-oxyPublicHeader(['file' => 'pricing', 'active' => 'pricing', 'suffix' => 'Pricing', 'description' => 'OxyFit subscription pricing: one branch included in the base subscription, additional branches as paid add-ons, with applicable taxes. Request a tailored quote for your organisation.']);
+oxyPublicHeader([
+    'file' => 'pricing',
+    'active' => '',
+    'suffix' => 'Pricing',
+    'description' => 'OxyFit pricing: every feature included from ₹1,799 per month. Choose monthly, 3-month, 6-month or yearly billing and calculate pricing for one branch or multiple branches.',
+]);
+$pricingFallback = oxyPublicData('pricing');
 $initialPricing = null;
 try {
     $appRoot = dirname(__DIR__);
@@ -17,147 +23,231 @@ try {
 } catch (Throwable $e) {
     $initialPricing = null;
 }
-$initialConfigured = is_array($initialPricing) && !empty($initialPricing['configured']);
-$pricingJson = $initialPricing ? json_encode($initialPricing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 'null';
+if (!is_array($initialPricing)) {
+    $initialPricing = $pricingFallback;
+} else {
+    // Supporting display content (FAQ and historical inclusion defaults) is always available.
+    $initialPricing['faq'] = $pricingFallback['faq'] ?? [];
+}
+$cycles = [];
+foreach (($initialPricing['billingCycles'] ?? []) as $cy) {
+    if (!is_array($cy)) continue;
+    $months = max(1, (int)($cy['months'] ?? 1));
+    $price = isset($cy['price']) && is_numeric($cy['price']) && (float)$cy['price'] > 0 ? (float)$cy['price'] : null;
+    if ($price === null) continue;
+    $cycles[] = [
+        'key' => (string)($cy['key'] ?? 'monthly'),
+        'label' => (string)($cy['label'] ?? 'Monthly'),
+        'months' => $months,
+        'price' => $price,
+        'perMonth' => $price / $months,
+        'discountPct' => (float)($cy['discountPct'] ?? 0),
+        'badge' => (string)($cy['badge'] ?? ''),
+        'summary' => (string)($cy['summary'] ?? ''),
+        'popular' => !empty($cy['popular']),
+    ];
+}
+if (empty($cycles)) {
+    $cycles[] = ['key' => 'monthly', 'label' => 'Monthly', 'months' => 1, 'price' => 1799.0, 'perMonth' => 1799.0, 'discountPct' => 0, 'badge' => '', 'summary' => 'Pay month to month. Cancel any time.', 'popular' => false];
+}
+$popular = null;
+foreach ($cycles as $cy) { if (!empty($cy['popular'])) { $popular = $cy; break; } }
+$popular = $popular ?: $cycles[0];
+$baseMonthly = (float)($initialPricing['baseSubscription'] ?? $pricingFallback['baseMonthly'] ?? 1799);
+$inclusions = $initialPricing['inclusions'] ?? $initialPricing['included'] ?? $pricingFallback['inclusions'] ?? [];
+$branchPackages = $initialPricing['branchPackages'] ?? $pricingFallback['branchPackages'] ?? [];
+$taxNote = (string)($initialPricing['taxNote'] ?? $pricingFallback['taxNote'] ?? '');
+$billingNote = (string)($initialPricing['billingNote'] ?? $pricingFallback['billingNote'] ?? '');
+$branchRateConfigured = !empty($initialPricing['branchRateConfigured']);
+$pricingJson = json_encode($initialPricing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$features = oxyPublicData('features')['categories'] ?? [];
+$faq = $pricingFallback['faq'] ?? [];
+$enquiryHref = 'contact?type=subscription#contact-form';
+$periodLabel = static function (int $months): string {
+    return $months === 1 ? '/ month' : '/ ' . $months . ' months';
+};
 ?>
 <main id="main">
-  <section class="page-hero">
+  <section class="page-hero center">
     <div class="container">
       <span class="eyebrow">Pricing</span>
-      <h1>One subscription, shaped around your branches</h1>
-      <p>Your OxyFit base subscription includes one branch, with additional branches added as paid add-ons and applicable taxes shown separately. Request a tailored proposal for your organisation and rollout plan.</p>
+      <h1>Simple pricing. Every feature included.</h1>
+      <p>One plan for your whole business. Pick how often you want to pay — longer billing cycles cost less per month. The base subscription includes your first branch.</p>
     </div>
   </section>
 
-  <section class="section" style="padding-top:16px">
-    <div class="container pricing-layout" data-pricing-app data-initial-pricing="<?= oxyE($pricingJson) ?>">
-      <div class="pricing-main">
-        <div class="info-card pricing-enquiry-view" data-pricing-enquiry-view<?= $initialConfigured ? ' hidden' : '' ?>>
-          <span class="eyebrow">Tailored proposal</span>
-          <h2>Request pricing for your branches and team size</h2>
-          <p class="pricing-lede">Every fitness business runs differently. Tell us how many branches you operate, the size of your team and when you plan to go live, and we will prepare a clear subscription proposal for your organisation.</p>
-
-          <div class="pricing-structure">
-            <article class="pricing-structure-item">
-              <span class="card-ico"><span class="material-symbols-outlined">storefront</span></span>
-              <h3>Base subscription</h3>
-              <p>One branch is included in the base subscription, covering the complete OxyFit platform and core modules.</p>
-            </article>
-            <article class="pricing-structure-item">
-              <span class="card-ico"><span class="material-symbols-outlined">account_tree</span></span>
-              <h3>Additional branches</h3>
-              <p>Each extra branch is added as a paid add-on. Your proposal shows the branch rate and total for the branches you need.</p>
-            </article>
-            <article class="pricing-structure-item">
-              <span class="card-ico"><span class="material-symbols-outlined">receipt_long</span></span>
-              <h3>Taxes &amp; billing cycle</h3>
-              <p>Applicable taxes and billing frequency are listed separately, so the total payable is clear before you commit.</p>
-            </article>
-          </div>
-
-          <ul class="ticks pricing-enquiry-points" role="list">
-            <li><span class="material-symbols-outlined">check_circle</span>One connected platform with members, attendance, fees, payments, CRM and reporting</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Clear branch-by-branch pricing with no hidden charges</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Onboarding guidance, data migration help and documentation included</li>
-          </ul>
-
-          <div class="pricing-actions">
-            <a class="btn btn-primary" href="contact?type=subscription#contact-form">Request a tailored quote</a>
-            <a class="btn btn-ghost" href="demo">Book a walkthrough</a>
-          </div>
-          <p class="pricing-formula">Each proposal is confirmed in writing with the base subscription, additional branch pricing and applicable taxes listed separately.</p>
+  <section class="section" style="padding-top:8px" data-pricing>
+    <div class="container">
+      <div style="text-align:center">
+        <div class="cycle-switch" role="group" aria-label="Billing cycle">
+<?php foreach ($cycles as $cy): ?>
+          <button type="button" data-cycle="<?= oxyE($cy['key']) ?>" aria-pressed="<?= $cy['key'] === $popular['key'] ? 'true' : 'false' ?>"><?= oxyE($cy['label']) ?><?php if ($cy['badge'] !== ''): ?><span class="cs-badge"><?= oxyE($cy['badge']) ?></span><?php endif; ?></button>
+<?php endforeach; ?>
         </div>
+      </div>
 
-        <div class="form-card pricing-calculator" data-pricing-calculator-view<?= $initialConfigured ? '' : ' hidden' ?>>
-          <h2>Subscription calculator</h2>
-          <p data-pricing-status role="status" aria-live="polite"></p>
+      <div class="price-wrap">
+        <div class="price-card">
+          <span class="plan-badge" data-plan-badge<?= $popular['badge'] === '' ? ' hidden' : '' ?>><?= oxyE($popular['badge']) ?></span>
+          <div class="plan-name" data-plan-name><?= oxyE($popular['label']) ?> plan</div>
+          <div class="price-figure"><strong data-plan-price><?= oxyE(oxyMoney($popular['price'])) ?></strong><span data-plan-period><?= oxyE($periodLabel($popular['months'])) ?></span></div>
+          <p class="price-meta" data-plan-meta><?= $popular['months'] === 1 ? 'Billed monthly.' : 'Works out to ' . oxyE(oxyMoney($popular['perMonth'])) . ' / month.' ?><?php $saving = max(0, $baseMonthly * $popular['months'] - $popular['price']); if ($saving > 0): ?> <span class="save">You save <?= oxyE(oxyMoney($saving)) ?>.</span><?php endif; ?></p>
+          <p style="margin-top:6px;color:var(--muted);font-size:0.9rem" data-plan-summary><?= oxyE($popular['summary']) ?></p>
+          <a href="<?= oxyE($enquiryHref) ?>" class="btn btn-primary btn-lg" data-plan-cta>Get started</a>
+          <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:10px">Open live demo</a>
+          <p class="price-note"><?= oxyE($taxNote) ?></p>
+        </div>
+        <div class="price-included">
+          <h3>Included in every plan</h3>
+          <ul class="ticks" role="list">
+<?php foreach ($inclusions as $inc): ?>
+            <li><span class="material-symbols-outlined">check_circle</span><?= oxyE($inc) ?></li>
+<?php endforeach; ?>
+          </ul>
+          <p style="margin-top:20px;font-size:0.9rem;color:var(--muted)"><?= oxyE($billingNote) ?></p>
+        </div>
+      </div>
 
-          <form data-pricing-form novalidate>
-            <div class="form-grid">
-              <div class="field full" data-pricing-plan-wrap hidden>
-                <label for="p-plan">Subscription plan</label>
-                <select id="p-plan" name="planId" class="select"></select>
-                <small class="field-hint" data-pricing-plan-hint></small>
-                <span class="field-error"></span>
-              </div>
-              <div class="field full">
-                <label for="p-branches">Number of branches <span class="req">*</span></label>
-                <input id="p-branches" name="branches" type="number" min="1" max="500" step="1" value="1" class="input" inputmode="numeric" required>
-                <small class="field-hint">One branch is included in the base subscription. Additional branches are charged at the branch add-on rate.</small>
-                <span class="field-error"></span>
-              </div>
-              <div class="field full" data-pricing-cycle-wrap hidden>
-                <label for="p-cycle">Billing frequency</label>
-                <select id="p-cycle" name="billingCycle" class="select"></select>
-                <span class="field-error"></span>
-              </div>
-              <div class="field full" data-pricing-addons-wrap hidden>
-                <div class="field-label">Optional add-ons</div>
-                <div data-pricing-addon-list class="space-y-2"></div>
-              </div>
-              <div class="field full">
-                <label for="p-discount">Discount code (optional)</label>
-                <input id="p-discount" name="discountCode" type="text" class="input" maxlength="40" autocomplete="off" placeholder="Enter a configured promotion code">
-                <span class="field-error"></span>
-              </div>
-              <div class="field full">
-                <div class="pricing-breakdown" data-pricing-breakdown aria-live="polite"></div>
+      <div class="table-scroll">
+        <table class="plan-table" aria-label="Billing options">
+          <thead><tr><th>Billing cycle</th><th>Price</th><th>Per month</th><th>You save</th></tr></thead>
+          <tbody>
+<?php foreach ($cycles as $cy): $saving = max(0, $baseMonthly * $cy['months'] - $cy['price']); ?>
+            <tr data-plan-row="<?= oxyE($cy['key']) ?>" tabindex="0" role="button"<?= $cy['key'] === $popular['key'] ? ' class="is-current"' : '' ?>>
+              <td><strong><?= oxyE($cy['label']) ?></strong><?php if ($cy['badge'] !== ''): ?> <span class="row-badge"><?= oxyE($cy['badge']) ?></span><?php endif; ?></td>
+              <td class="num"><?= oxyE(oxyMoney($cy['price'])) ?></td>
+              <td><?= oxyE(oxyMoney($cy['perMonth'])) ?></td>
+              <td><?= $saving > 0 ? oxyE(oxyMoney($saving)) : '—' ?></td>
+            </tr>
+<?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+      <p class="pricing-footnote"><?= oxyE($taxNote) ?> Every subscription includes every product feature — longer billing cycles simply lower the effective monthly cost.</p>
+    </div>
+    <script type="application/json" id="pricing-data"><?= json_encode(['baseMonthly' => $baseMonthly, 'plans' => $cycles], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+  </section>
+
+  <section class="section section-alt" id="calculator">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Branch calculator</span>
+        <h2>One base subscription, priced for your branches</h2>
+        <p>The base subscription includes one branch. Additional branches are charged per branch using the configured rate, with package discounts applied where eligible. All totals are calculated and validated on the server.</p>
+      </div>
+
+      <div class="pricing-calculator-card" data-pricing-app data-initial-pricing="<?= oxyE($pricingJson) ?>">
+        <div class="pricing-calc-grid">
+          <form class="pricing-calc-form" data-pricing-form novalidate>
+            <div class="field">
+              <label for="p-cycle">Billing frequency</label>
+              <select id="p-cycle" name="billingCycle" class="select"></select>
+              <span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="p-branches">Total number of branches <span class="req">*</span></label>
+              <input id="p-branches" name="branches" type="number" min="1" max="500" step="1" value="1" class="input" inputmode="numeric" required>
+              <small class="field-hint">One branch is included in the base subscription. For example, 3 total branches = 1 included branch + 2 additional branches.</small>
+              <span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label for="p-package">Branch package</label>
+              <select id="p-package" name="packageId" class="select"></select>
+              <small class="field-hint">Packages and discount tiers are configured by OxyFit. The 3-branch package includes a 10% discount on eligible branch charges.</small>
+              <span class="field-error"></span>
+            </div>
+            <div class="pricing-enterprise-note" data-enterprise-note hidden>
+              <span class="material-symbols-outlined">apartment</span>
+              <div>
+                <strong>Enterprise enquiry</strong>
+                <p>For 11 or more branches, our team prepares a tailored enterprise quotation. Use the enquiry link below and include your branch count.</p>
               </div>
             </div>
             <div class="pricing-actions">
-              <button type="button" class="btn btn-primary" data-pricing-calculate disabled>Calculate total</button>
-              <a class="btn btn-ghost" href="contact?type=subscription#contact-form" data-pricing-enquiry>Enquire about pricing</a>
-              <a class="btn btn-primary" href="contact?type=subscription#contact-form" data-pricing-checkout hidden aria-disabled="true">Continue to checkout enquiry</a>
+              <button type="button" class="btn btn-primary" data-pricing-calculate>Calculate total</button>
+              <a class="btn btn-ghost" href="<?= oxyE($enquiryHref) ?>" data-pricing-enquiry>Request a tailored quote</a>
+              <a class="btn btn-primary" href="<?= oxyE($enquiryHref) ?>" data-pricing-enterprise hidden>Enquire about Enterprise</a>
             </div>
-            <p class="pricing-formula">Total = Base Subscription + (Additional Branches × Branch Add-on Rate) + Applicable Taxes</p>
+            <noscript><p class="pricing-formula">JavaScript is required for live calculations. Email <a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a> for a tailored quote.</p></noscript>
           </form>
-        </div>
-      </div>
 
-      <div>
-        <div class="info-card" data-pricing-plan>
-          <h3 data-pricing-plan-name>OxyFit Subscription</h3>
-          <p data-pricing-plan-summary>Complete OxyFit platform with one branch included. Additional branches are paid add-ons.</p>
-          <div class="pricing-rate" data-pricing-rate hidden></div>
-          <ul class="ticks" role="list" data-pricing-inclusions></ul>
-          <div data-pricing-addons-wrap hidden>
-            <h4 style="font-size:0.98rem;margin-top:18px">Add-ons</h4>
-            <ul class="ticks" role="list" data-pricing-addons></ul>
+          <div class="pricing-calc-result" aria-live="polite">
+            <div class="pricing-calc-head">
+              <h3>Your estimate</h3>
+              <p data-pricing-status role="status">Choose your billing cycle and branch count.</p>
+            </div>
+            <div class="pricing-breakdown-summary" aria-label="How your estimate is calculated">
+              <div><strong>Base Subscription</strong><span>Includes 1 branch and every product feature for the selected billing period.</span></div>
+              <div><strong>Additional Branches</strong><span>Charged per branch at the configured rate, with package discounts applied to eligible branch charges.</span></div>
+            </div>
+            <div class="pricing-breakdown" data-pricing-breakdown>
+              <p class="pricing-breakdown-empty">Enter your branch count to see the full breakdown.</p>
+            </div>
+            <p class="pricing-formula" data-pricing-formula>Subtotal = Base subscription for the billing period + eligible additional-branch charges (after billing-cycle and package discounts) + applicable taxes.</p>
           </div>
-          <p class="pricing-note" data-pricing-notes hidden></p>
         </div>
-        <div class="info-card" style="margin-top:16px">
-          <h3 style="font-size:1rem">What's always included</h3>
-          <ul class="ticks" role="list">
-            <li><span class="material-symbols-outlined">check_circle</span>Members, attendance, fees, payments and receipts</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Role-based access control for six standard roles</li>
-            <li><span class="material-symbols-outlined">check_circle</span>CRM enquiries, helpdesk and notifications</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Personal Training, monthly BMI analytics and form builder</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Self-hosted deployment support via our documentation team</li>
-          </ul>
-          <p style="margin-top:14px;color:var(--muted);font-size:0.9rem">Need a walkthrough first? <a class="text-link" href="demo">Book a demo</a> or <a class="text-link" href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">open the live demo</a>.</p>
+
+        <div class="pricing-package-strip" aria-label="Available branch packages">
+<?php foreach ($branchPackages as $pkg): ?>
+          <div class="pricing-package-item">
+            <strong><?= oxyE($pkg['label'] ?? '') ?></strong>
+            <span><?= (int)($pkg['minBranches'] ?? 1) === (int)($pkg['maxBranches'] ?? 1) ? (int)($pkg['minBranches'] ?? 1) . ' branches' : (int)($pkg['minBranches'] ?? 1) . '–' . (int)($pkg['maxBranches'] ?? 500) . ' branches' ?></span>
+            <small><?= !empty($pkg['enterprise']) ? 'Enterprise enquiry' : ((float)($pkg['discountPct'] ?? 0) > 0 ? number_format((float)$pkg['discountPct'], 2) . '% branch discount' : 'Standard branch rate') ?></small>
+          </div>
+<?php endforeach; ?>
+        </div>
+
+        <div class="pricing-rate-state<?= $branchRateConfigured ? ' is-ready' : '' ?>" data-branch-rate-state>
+          <span class="material-symbols-outlined"><?= $branchRateConfigured ? 'check_circle' : 'info' ?></span>
+          <p data-branch-rate-message><?= $branchRateConfigured
+              ? 'Additional branch rates are configured. Your estimate updates as you change billing frequency, branches or package.'
+              : 'The base subscription for one branch is shown below. Per-branch add-on rates are confirmed on your tailored quotation — request a quote for multiple branches or Enterprise.' ?></p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" style="padding-top:0" id="pricing-enquiry">
-    <div class="container contact-grid">
-      <div>
-        <div class="info-card">
-          <h3 style="font-size:1.05rem;margin-bottom:6px">How billing works</h3>
-          <ul class="ticks" role="list">
-            <li><span class="material-symbols-outlined">check_circle</span>Base subscription covers one branch</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Additional branches are mandatory paid add-ons</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Taxes are added as applicable and shown separately</li>
-            <li><span class="material-symbols-outlined">check_circle</span>All totals are recalculated and validated on the server</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Existing customer billing stays unchanged</li>
-          </ul>
-          <p style="margin-top:14px;color:var(--muted);font-size:0.9rem">Questions? Email <a class="text-link" href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a>.</p>
-        </div>
+  <section class="section" id="explorer">
+    <div class="container" data-feature-explorer>
+      <div class="section-head center">
+        <span class="eyebrow">What you get</span>
+        <h2>Every feature, explained</h2>
+        <p>Open any section to see what is included and how it works. Every subscription plan includes every feature.</p>
       </div>
-      <?php oxyPublicContactForm('subscription', 'Request a subscription quote', 'Tell us how many branches you need and we will confirm your quote and onboarding plan.'); ?>
+      <div class="acc-tools">
+        <label class="acc-search"><span class="material-symbols-outlined">search</span><span class="sr-only">Search features</span><input type="search" placeholder="Search features, e.g. WhatsApp or GST" data-feature-search></label>
+        <button type="button" class="acc-toggle-all" data-toggle-all>Expand all</button>
+      </div>
+<?php foreach ($features as $c): ?>
+      <details class="acc" id="<?= oxyE($c['id']) ?>">
+        <summary>
+          <span class="acc-ico"><span class="material-symbols-outlined"><?= oxyE($c['icon']) ?></span></span>
+          <span class="acc-title"><strong><?= oxyE($c['title']) ?></strong><small><?= oxyE($c['summary']) ?></small></span>
+          <span class="acc-count"><?= count($c['items'] ?? []) ?> features</span>
+          <span class="material-symbols-outlined acc-chev">expand_more</span>
+        </summary>
+        <div class="acc-body">
+<?php foreach ($c['items'] ?? [] as $it): ?>
+          <div class="acc-item"><strong><span class="material-symbols-outlined">check_circle</span><span data-hl><?= oxyE($it['name']) ?></span></strong><p data-hl><?= oxyE($it['description']) ?></p></div>
+<?php endforeach; ?>
+        </div>
+      </details>
+<?php endforeach; ?>
+      <p class="acc-empty" data-feature-empty hidden>No features match your search.</p>
     </div>
   </section>
+
+  <section class="section section-alt" id="faq">
+    <div class="container">
+      <div class="section-head center"><span class="eyebrow">Pricing FAQ</span><h2>Pricing questions</h2></div>
+      <div class="faq">
+<?php foreach ($faq as $f): ?>
+        <details><summary><?= oxyE($f['q'] ?? '') ?> <span class="material-symbols-outlined">add</span></summary><p><?= oxyE($f['a'] ?? '') ?></p></details>
+<?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+
+<?php oxyPublicCta(); ?>
 </main>
 <?php oxyPublicFooter(); ?>

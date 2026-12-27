@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/_layout.php';
-oxyPublicHeader(['file' => 'index.php', 'active' => '']);
+oxyPublicHeader(['file' => 'index', 'active' => '', 'description' => 'OxyFit is membership management software for gyms, studios and sports academies: members, attendance, fees, payments, CRM, documentation and live demo.']);
+$pricingBase = (float)(oxyPublicData('pricing')['baseMonthly'] ?? 1799);
 $features = oxyPublicData('features')['categories'] ?? [];
 $solutions = oxyPublicData('solutions')['solutions'] ?? [];
 $featureCount = array_sum(array_map(fn($c) => count($c['items'] ?? []), $features));
@@ -14,18 +15,14 @@ $highlight = array_slice($features, 0, 6);
         <h1>Run your <span class="rotator" data-rotator='["gym","studio","academy","sports club"]'><span class="rotator-word">gym</span></span><br>without the paperwork.</h1>
         <p class="hero-lede">OxyFit brings members, attendance, fees, payments, enquiries and WhatsApp into one simple system — for one branch or many.</p>
         <div class="hero-actions">
-          <a href="demo" class="btn btn-primary btn-lg"><span class="material-symbols-outlined">calendar_month</span> Book a free demo</a>
-          <a href="product" class="btn btn-ghost btn-lg">Explore the product</a>
+          <a href="pricing" class="btn btn-primary btn-lg"><span class="material-symbols-outlined">sell</span> See pricing</a>
+          <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-ghost btn-lg btn-demo"><span class="material-symbols-outlined">open_in_new</span> Open live demo</a>
         </div>
         <ul class="hero-points" role="list">
-          <li><span class="material-symbols-outlined">check_circle</span> Complete membership toolkit</li>
+          <li><span class="material-symbols-outlined">check_circle</span> Every module included</li>
           <li><span class="material-symbols-outlined">check_circle</span> Guided onboarding and migration help</li>
           <li><span class="material-symbols-outlined">check_circle</span> Works on any phone or computer</li>
         </ul>
-        <div class="hero-app">
-          <span class="hero-app-label">OxyFit mobile app</span>
-          <?php oxyPublicStoreBadges('store-badges-hero'); ?>
-        </div>
       </div>
       <div class="hero-visual">
         <div class="browser">
@@ -45,7 +42,7 @@ $highlight = array_slice($features, 0, 6);
       <p>Built for every kind of membership business</p>
       <div class="biz-list">
 <?php foreach ($solutions as $s): ?>
-        <a href="solutions#<?= oxyE($s['id']) ?>"><span class="material-symbols-outlined"><?= oxyE($s['icon']) ?></span><?= oxyE($s['title']) ?></a>
+        <span class="biz-item"><span class="material-symbols-outlined"><?= oxyE($s['icon']) ?></span><?= oxyE($s['title']) ?></span>
 <?php endforeach; ?>
       </div>
     </div>
@@ -64,11 +61,10 @@ $highlight = array_slice($features, 0, 6);
           <div class="card-ico"><span class="material-symbols-outlined"><?= oxyE($c['icon']) ?></span></div>
           <h3><?= oxyE($c['title']) ?></h3>
           <p><?= oxyE($c['summary']) ?></p>
-          <a class="text-link" href="features#<?= oxyE($c['id']) ?>">Learn more <span class="material-symbols-outlined">arrow_forward</span></a>
         </article>
 <?php endforeach; ?>
       </div>
-      <p style="text-align:center;margin-top:32px"><a href="features" class="btn btn-ghost">View all <?= (int)$featureCount ?> features</a></p>
+      <p style="text-align:center;margin-top:32px"><a href="pricing#explorer" class="btn btn-ghost">Explore all <?= (int)$featureCount ?> features</a></p>
     </div>
   </section>
 
@@ -92,7 +88,7 @@ $highlight = array_slice($features, 0, 6);
         <div class="stat reveal"><strong><?= count($features) ?></strong><span>connected modules</span></div>
         <div class="stat reveal"><strong>6</strong><span>ready-made roles</span></div>
         <div class="stat reveal"><strong><?= count($solutions) ?></strong><span>business types</span></div>
-        <div class="stat reveal"><strong>30 min</strong><span>guided demo</span></div>
+        <div class="stat reveal"><strong><?= oxyE(oxyMoney($pricingBase)) ?></strong><span>starting per month</span></div>
       </div>
     </div>
   </section>
@@ -142,9 +138,6 @@ $highlight = array_slice($features, 0, 6);
           <figcaption><strong>Monthly BMI analytics</strong><span>Server-calculated BMI history, trend charts and screening categories.</span></figcaption>
         </figure>
       </div>
-      <p style="text-align:center;margin-top:30px">
-        <a href="product#screenshots" class="btn btn-ghost">See all product screenshots <span class="material-symbols-outlined">arrow_forward</span></a>
-      </p>
     </div>
   </section>
 
@@ -154,7 +147,7 @@ $highlight = array_slice($features, 0, 6);
         <span class="eyebrow">Built for trust</span>
         <h2 style="font-size:clamp(1.8rem,3vw,2.4rem);margin-top:10px">Your members. Your data. Your control.</h2>
         <p style="margin-top:14px;color:var(--muted)">Every organisation runs in its own isolated workspace with role-based access, audited actions and secure payments verified before they are recorded.</p>
-        <a href="product" class="btn btn-primary" style="margin-top:22px">See how OxyFit works</a>
+        <a href="about" class="btn btn-primary" style="margin-top:22px">About OxyFit</a>
       </div>
       <ul class="ticks reveal" role="list" style="font-size:1rem">
         <li><span class="material-symbols-outlined">check_circle</span>Separate workspace for every gym, studio or academy</li>
@@ -171,9 +164,10 @@ $highlight = array_slice($features, 0, 6);
       <div class="section-head center reveal">
         <span class="eyebrow">Help and transparency</span>
         <h2>Support that stays close</h2>
-        <p>Check common questions, see transparent pricing or report a public issue on our Bug Tracker.</p>
+        <p>See transparent pricing, read the documentation or report a public issue on our Bug Tracker.</p>
       </div>
       <div class="card-grid">
+        <article class="card reveal"><div class="card-ico"><span class="material-symbols-outlined">sell</span></div><h3>Pricing &amp; branch calculator</h3><p>Clear monthly, 3-month, 6-month and yearly plans with a calculator for multiple branches.</p><a class="text-link" href="pricing">View pricing <span class="material-symbols-outlined">arrow_forward</span></a></article>
         <article class="card reveal"><div class="card-ico"><span class="material-symbols-outlined">bug_report</span></div><h3>Bug Tracker</h3><p>Report a problem with the public website or product and receive a reference to follow up.</p><a class="text-link" href="bugs">Report an issue <span class="material-symbols-outlined">arrow_forward</span></a></article>
         <article class="card reveal"><div class="card-ico"><span class="material-symbols-outlined">support_agent</span></div><h3>Talk to our team</h3><p>Questions about onboarding, migration or subscriptions? We reply within one business day.</p><a class="text-link" href="contact">Contact us <span class="material-symbols-outlined">arrow_forward</span></a></article>
       </div>

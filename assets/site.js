@@ -115,75 +115,13 @@
     }, { passive: true });
   }
 
-  /* ---------- Header + mega menu ---------- */
+  /* ---------- Header and mobile navigation ---------- */
   function initHeader() {
     var header = $('[data-header]');
     if (!header) return;
     var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-
-    var items = $$('[data-mega]', header);
-    var scrim = $('[data-mega-scrim]');
-    var openTimer = null;
-    var closeTimer = null;
-
-    function setOpen(item, open) {
-      item.classList.toggle('is-open', open);
-      var btn = $('.nav-trigger', item);
-      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-    function closeAll(except) {
-      items.forEach(function (it) { if (it !== except) setOpen(it, false); });
-      if (scrim) scrim.classList.toggle('is-visible', !!except);
-    }
-    function open(item) {
-      closeAll(item);
-      setOpen(item, true);
-    }
-
-    items.forEach(function (item) {
-      var btn = $('.nav-trigger', item);
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        clearTimeout(openTimer);
-        if (item.classList.contains('is-open')) closeAll(null); else open(item);
-      });
-      item.addEventListener('mouseenter', function () {
-        if (!fineHover.matches) return;
-        clearTimeout(closeTimer);
-        clearTimeout(openTimer);
-        openTimer = setTimeout(function () { open(item); }, 90);
-      });
-      item.addEventListener('mouseleave', function () {
-        if (!fineHover.matches) return;
-        clearTimeout(openTimer);
-        closeTimer = setTimeout(function () { if (item.classList.contains('is-open')) closeAll(null); }, 220);
-      });
-      item.addEventListener('focusout', function (e) {
-        if (item.contains(e.relatedTarget)) return;
-        setTimeout(function () {
-          if (item.contains(document.activeElement)) return;
-          setOpen(item, false);
-          if (scrim && !items.some(function (i) { return i.classList.contains('is-open'); })) scrim.classList.remove('is-visible');
-        }, 0);
-      });
-      item.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeAll(null); btn.focus(); }
-        if (e.key === 'ArrowDown' && document.activeElement === btn) {
-          e.preventDefault();
-          open(item);
-          var first = $('.mega a', item);
-          if (first) first.focus();
-        }
-      });
-    });
-    document.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-mega]')) closeAll(null);
-    });
-    if (scrim) scrim.addEventListener('click', function () { closeAll(null); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
-    $$('.mega a', header).forEach(function (a) { a.addEventListener('click', function () { closeAll(null); }); });
 
     var toggle = $('[data-nav-toggle]');
     var mobile = $('#mobile-nav');
@@ -192,11 +130,13 @@
         mobile.toggleAttribute('hidden', !show);
         toggle.setAttribute('aria-expanded', show ? 'true' : 'false');
         toggle.setAttribute('aria-label', show ? 'Close menu' : 'Open menu');
-        $('.material-symbols-outlined', toggle).textContent = show ? 'close' : 'menu';
+        var ico = $('.material-symbols-outlined', toggle);
+        if (ico) ico.textContent = show ? 'close' : 'menu';
         document.body.style.overflow = show ? 'hidden' : '';
       };
       toggle.addEventListener('click', function () { setMobile(mobile.hasAttribute('hidden')); });
       $$('a', mobile).forEach(function (a) { a.addEventListener('click', function () { setMobile(false); }); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mobile.hasAttribute('hidden')) { setMobile(false); toggle.focus(); } });
       window.addEventListener('resize', function () { if (window.innerWidth > 1080 && !mobile.hasAttribute('hidden')) setMobile(false); });
     }
   }
@@ -321,6 +261,17 @@
     var btype = form.elements.businessType;
     if (btype && params.get('business')) {
       Array.prototype.forEach.call(btype.options, function (o) { if (o.getAttribute('data-id') === params.get('business')) btype.value = o.value; });
+    }
+    var messageField = form.elements.message;
+    if (messageField && !messageField.value.trim()) {
+      var prefill = [];
+      if (params.get('cycle')) prefill.push('Billing cycle: ' + params.get('cycle'));
+      if (params.get('branches')) prefill.push('Total branches: ' + params.get('branches'));
+      if (params.get('package')) prefill.push('Branch package: ' + params.get('package'));
+      if (params.get('enterprise') === '1') prefill.push('Enterprise enquiry');
+      if (prefill.length) {
+        messageField.value = 'I would like a subscription quote. ' + prefill.join('; ') + '. Please confirm pricing and next steps.';
+      }
     }
 
     function fieldOf(name) { return form.elements[name]; }
@@ -576,276 +527,335 @@
   else boot();
 })();
 
-/* ---------- Pricing calculator (server-validated quote) ---------- */
+/* ---------- Pricing cycle switcher and server-validated branch calculator ---------- */
 (function () {
   'use strict';
   function bootPricing() {
-    var root = document.querySelector('[data-pricing-app]');
-    if (!root) return;
     var API = (document.querySelector('meta[name="oxy-api"]') || {}).content || '../api';
     var CSRF = '';
-    var state = { pricing: null, quote: null };
+    var $ = function (sel, root) { return (root || document).querySelector(sel); };
+    var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-    function el(sel) { return root.querySelector(sel); }
-    function money(sym, n) {
-      var v = Number(n || 0);
-      try { return (sym || '') + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-      catch (_) { return (sym || '') + v.toFixed(2); }
+    function money(symbol, value) {
+      var n = Number(value || 0);
+      var hasPaise = Math.abs(n - Math.round(n)) > 0.004;
+      try {
+        return (symbol || '') + n.toLocaleString('en-IN', { minimumFractionDigits: hasPaise ? 2 : 0, maximumFractionDigits: 2 });
+      } catch (_) {
+        return (symbol || '') + (hasPaise ? n.toFixed(2) : String(Math.round(n)));
+      }
     }
-    function esc(s) { return String(s == null ? '' : s); }
-    var form = el('[data-pricing-form]');
-    var branchesInput = form ? form.elements.branches : null;
-    var cycleSelect = form ? form.elements.billingCycle : null;
-    var calcBtn = el('[data-pricing-calculate]');
-    var statusEl = el('[data-pricing-status]');
-    var breakdown = el('[data-pricing-breakdown]');
-    var cycleWrap = el('[data-pricing-cycle-wrap]');
-    var planWrap = el('[data-pricing-plan-wrap]');
-    var planSelect = form ? form.elements.planId : null;
-    var planHint = el('[data-pricing-plan-hint]');
-    var addonWrap = el('[data-pricing-addons-wrap]');
-    var addonList = el('[data-pricing-addon-list]');
-    var discountInput = form ? form.elements.discountCode : null;
-    var checkoutLink = el('[data-pricing-checkout]');
-    var enquiryLink = el('[data-pricing-enquiry]');
-    var enquiryView = el('[data-pricing-enquiry-view]');
-    var calculatorView = el('[data-pricing-calculator-view]');
-    function selectedAddons() {
-      if (!addonList) return [];
-      var out = [];
-      addonList.querySelectorAll('[data-pricing-addon-id]').forEach(function (row) {
-        var qtyInput = row.querySelector('input[type="number"]');
-        var qty = qtyInput ? parseInt(qtyInput.value || '0', 10) : 0;
-        if (qty > 0) out.push({ id: row.getAttribute('data-pricing-addon-id'), quantity: qty });
-      });
+    function periodText(months) { return months === 1 ? '/ month' : '/ ' + months + ' months'; }
+    function summaryText(cycle, baseMonthly, symbol) {
+      var months = Math.max(1, Number(cycle.months) || 1);
+      var price = Number(cycle.price) || 0;
+      var saving = Math.max(0, baseMonthly * months - price);
+      var out = months === 1 ? 'Billed monthly.' : 'Works out to ' + money(symbol, price / months) + ' / month.';
+      if (saving > 0) out += ' You save ' + money(symbol, saving) + '.';
       return out;
     }
+
+    /* Cycle switcher and historical pricing card */
+    var pricingRoot = $('[data-pricing]');
+    if (pricingRoot) {
+      var data = {};
+      try { data = JSON.parse(($('#pricing-data') || {}).textContent || '{}') || {}; } catch (_) { data = {}; }
+      var plans = Array.isArray(data.plans) ? data.plans : [];
+      var baseMonthly = Number(data.baseMonthly) || 0;
+      var buttons = $$('[data-cycle]', pricingRoot);
+      var rows = $$('[data-plan-row]', pricingRoot);
+      var selectedKey = '';
+      buttons.forEach(function (b) { if (b.getAttribute('aria-pressed') === 'true') selectedKey = b.getAttribute('data-cycle'); });
+      if (!selectedKey) {
+        var popular = plans.filter(function (p) { return p.popular; })[0];
+        selectedKey = (popular && popular.key) || (plans[0] && plans[0].key) || '';
+      }
+      function setText(sel, text) { var n = $(sel, pricingRoot); if (n) n.textContent = text; }
+      function selectCycle(key, updateHash) {
+        var cycle = plans.filter(function (p) { return p.key === key; })[0] || plans[0];
+        if (!cycle) return;
+        selectedKey = cycle.key;
+        var symbol = '₹';
+        var months = Math.max(1, Number(cycle.months) || 1);
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cycle') === cycle.key ? 'true' : 'false'); });
+        rows.forEach(function (r) { r.classList.toggle('is-current', r.getAttribute('data-plan-row') === cycle.key); });
+        setText('[data-plan-name]', cycle.label + ' plan');
+        setText('[data-plan-price]', money(symbol, cycle.price));
+        setText('[data-plan-period]', periodText(months));
+        setText('[data-plan-meta]', summaryText(cycle, baseMonthly, symbol));
+        setText('[data-plan-summary]', cycle.summary || '');
+        var badge = $('[data-plan-badge]', pricingRoot);
+        if (badge) { badge.hidden = !cycle.badge; badge.textContent = cycle.badge || ''; }
+        var cta = $('[data-plan-cta]', pricingRoot);
+        if (cta) cta.setAttribute('href', 'contact?type=subscription&cycle=' + encodeURIComponent(cycle.key) + '#contact-form');
+        if (updateHash && history.replaceState) {
+          try { history.replaceState(null, '', '#cycle-' + cycle.key); } catch (_) {}
+        }
+        // Keep calculator billing cycle in sync.
+        var calcCycle = document.querySelector('[data-pricing-form] [name="billingCycle"]');
+        if (calcCycle && calcCycle.value !== cycle.key) { calcCycle.value = cycle.key; }
+      }
+      buttons.forEach(function (b) { b.addEventListener('click', function () { selectCycle(b.getAttribute('data-cycle'), false); }); });
+      rows.forEach(function (r) {
+        var go = function () { selectCycle(r.getAttribute('data-plan-row'), false); };
+        r.addEventListener('click', go);
+        r.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      });
+      if (plans.length) selectCycle(selectedKey, false);
+    }
+
+    /* Branch calculator */
+    var root = document.querySelector('[data-pricing-app]');
+    if (!root) return;
+    var state = { pricing: null, quote: null, busy: false };
+    var form = $('[data-pricing-form]', root);
+    var branchesInput = form ? form.elements.branches : null;
+    var cycleSelect = form ? form.elements.billingCycle : null;
+    var packageSelect = form ? form.elements.packageId : null;
+    var calcBtn = $('[data-pricing-calculate]', root);
+    var statusEl = $('[data-pricing-status]', root);
+    var breakdown = $('[data-pricing-breakdown]', root);
+    var formulaEl = $('[data-pricing-formula]', root);
+    var enquiryLink = $('[data-pricing-enquiry]', root);
+    var enterpriseBtn = $('[data-pricing-enterprise]', root);
+    var enterpriseNote = $('[data-enterprise-note]', root);
+    var rateMessage = $('[data-branch-rate-message]', root);
 
     function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
     function setFieldError(name, msg) {
       var field = form ? form.elements[name] : null;
       if (!field) return;
       var wrap = field.closest('.field');
-      var err = wrap ? wrap.querySelector('.field-error') : null;
+      var err = wrap ? $('.field-error', wrap) : null;
       if (wrap) wrap.classList.toggle('has-error', !!msg);
       if (err) err.textContent = msg || '';
       field.setAttribute('aria-invalid', msg ? 'true' : 'false');
     }
+    function currentBranches() {
+      var raw = branchesInput ? String(branchesInput.value || '').trim() : '';
+      if (!/^\d+$/.test(raw)) return null;
+      var n = parseInt(raw, 10);
+      return (n >= 1 && n <= 500) ? n : null;
+    }
+    function matchingPackage(branches) {
+      var packages = (state.pricing && Array.isArray(state.pricing.branchPackages)) ? state.pricing.branchPackages : [];
+      var chosen = packageSelect ? packageSelect.value : '';
+      if (chosen) {
+        var explicit = packages.filter(function (p) { return p.id === chosen; })[0];
+        if (explicit) return explicit;
+      }
+      return packages.filter(function (p) { return branches >= Number(p.minBranches) && branches <= Number(p.maxBranches); })[0] || null;
+    }
+    function updateEnterpriseUi() {
+      var branches = currentBranches();
+      var pkg = branches ? matchingPackage(branches) : null;
+      var isEnterprise = !!(pkg && pkg.enterprise) || (branches !== null && branches > 10 && !packageSelect);
+      if (enterpriseNote) enterpriseNote.hidden = !isEnterprise;
+      if (enterpriseBtn) enterpriseBtn.hidden = !isEnterprise;
+      if (enquiryLink) {
+        var params = new URLSearchParams({ type: 'subscription' });
+        if (branches) params.set('branches', String(branches));
+        if (cycleSelect && cycleSelect.value) params.set('cycle', cycleSelect.value);
+        if (pkg) params.set('package', pkg.id);
+        if (isEnterprise) params.set('enterprise', '1');
+        enquiryLink.href = 'contact?' + params.toString() + '#contact-form';
+        if (enterpriseBtn) enterpriseBtn.href = enchantHref(params);
+      }
+    }
+    function enchantHref(params) {
+      var next = new URLSearchParams(params.toString());
+      next.set('enterprise', '1');
+      return 'contact?' + next.toString() + '#contact-form';
+    }
 
-    function renderPricing(p) {
-      state.pricing = p;
-      var configured = !!(p && p.configured);
-      var sym = (p && p.currencySymbol) || (p && p.currency) || '';
-      var plans = (p && Array.isArray(p.plans)) ? p.plans.filter(function (pl) { return pl && pl.active !== false && pl.configured !== false; }) : [];
-      if (enquiryView) enquiryView.hidden = configured;
-      if (calculatorView) calculatorView.hidden = !configured;
-      if (statusEl) statusEl.hidden = !configured;
-      if (calcBtn) calcBtn.disabled = !configured;
-      if (cycleWrap) cycleWrap.hidden = !configured;
-      if (el('[data-pricing-plan-name]') && p && p.planName) el('[data-pricing-plan-name]').textContent = p.planName;
-      if (el('[data-pricing-plan-summary]') && p && p.planSummary) el('[data-pricing-plan-summary]').textContent = p.planSummary;
-      var rateEl = el('[data-pricing-rate]');
-      if (rateEl) {
-        if (configured) {
-          var activePlan = plans.find(function (pl) { return planSelect && pl.id === planSelect.value; }) || plans[0] || null;
-          var shownBase = activePlan ? activePlan.basePrice : p.baseSubscription;
-          var shownRate = activePlan ? activePlan.additionalBranchPrice : p.branchAddOnRate;
-          var shownIncluded = activePlan ? Number(activePlan.includedBranches || 1) : 1;
-          rateEl.hidden = false;
-          rateEl.textContent = money(sym, shownBase) + ' base per billing period · ' + shownIncluded + ' branch' + (shownIncluded === 1 ? '' : 'es') + ' included · ' + money(sym, shownRate) + ' per additional branch' + (Number(p.taxRate) > 0 ? ' · ' + Number(p.taxRate) + '% ' + (p.taxLabel || 'tax') : '');
-        } else { rateEl.hidden = true; }
-      }
-      var incEl = el('[data-pricing-inclusions]');
-      if (incEl) {
-        incEl.replaceChildren();
-        var items = (p && p.inclusions && p.inclusions.length) ? p.inclusions : ['One branch included in the base subscription', 'Additional branches as paid add-ons', 'Applicable taxes calculated at checkout'];
-        items.forEach(function (it) {
-          var li = document.createElement('li');
-          var ic = document.createElement('span'); ic.className = 'material-symbols-outlined'; ic.textContent = 'check_circle';
-          li.append(ic, document.createTextNode(it));
-          incEl.append(li);
-        });
-      }
-      var addWrap = el('[data-pricing-addons-wrap]');
-      var addEl = el('[data-pricing-addons]');
-      if (addWrap && addEl) {
-        addEl.replaceChildren();
-        var addons = (p && Array.isArray(p.addons)) ? p.addons : [];
-        addWrap.hidden = addons.length === 0;
-        addons.forEach(function (it) {
-          var li = document.createElement('li');
-          var ic = document.createElement('span'); ic.className = 'material-symbols-outlined'; ic.textContent = 'check_circle';
-          li.append(ic, document.createTextNode(it));
-          addEl.append(li);
-        });
-      }
-      var notesEl = el('[data-pricing-notes]');
-      if (notesEl) {
-        var notes = (p && p.notes) || '';
-        notesEl.hidden = !notes;
-        notesEl.textContent = notes;
-      }
-      if (cycleSelect && p && Array.isArray(p.billingCycles)) {
+    function renderPricing(pricing) {
+      state.pricing = pricing;
+      var cycles = Array.isArray(pricing.billingCycles) ? pricing.billingCycles : [];
+      if (cycleSelect) {
+        var previous = cycleSelect.value;
         cycleSelect.replaceChildren();
-        p.billingCycles.forEach(function (c) {
-          var o = document.createElement('option');
-          o.value = c.key;
-          o.textContent = c.label + (Number(c.discountPct) > 0 ? ' (' + Number(c.discountPct) + '% off)' : '');
-          if (c.key === p.defaultCycle) o.selected = true;
-          cycleSelect.append(o);
+        cycles.forEach(function (cy) {
+          var opt = document.createElement('option');
+          opt.value = cy.key;
+          var label = cy.label || cy.name || cy.key;
+          if (Number(cy.price) > 0) label += ' — ' + money(pricing.currencySymbol || '₹', cy.price) + ' (' + periodText(Math.max(1, Number(cy.months) || 1)).replace('/ ', 'per ') + ')';
+          opt.textContent = label;
+          cycleSelect.append(opt);
+        });
+        var preferred = previous || pricing.defaultCycle || (cycles[0] && cycles[0].key) || '';
+        var popular = cycles.filter(function (c) { return c.popular; })[0];
+        var pressed = $('[data-pricing] [data-cycle][aria-pressed="true"]');
+        if (pressed) preferred = pressed.getAttribute('data-cycle');
+        else if (popular) preferred = popular.key;
+        if (cycles.some(function (c) { return c.key === preferred; })) cycleSelect.value = preferred;
+      }
+      if (packageSelect) {
+        packageSelect.replaceChildren();
+        var auto = document.createElement('option');
+        auto.value = '';
+        auto.textContent = 'Auto-select package for my branch count';
+        packageSelect.append(auto);
+        (Array.isArray(pricing.branchPackages) ? pricing.branchPackages : []).forEach(function (pkg) {
+          var opt = document.createElement('option');
+          opt.value = pkg.id;
+          var range = Number(pkg.minBranches) === Number(pkg.maxBranches)
+            ? Number(pkg.minBranches) + ' branches'
+            : Number(pkg.minBranches) + '–' + Number(pkg.maxBranches) + ' branches';
+          var detail = pkg.enterprise ? 'Enterprise enquiry' : (Number(pkg.discountPct) > 0 ? Number(pkg.discountPct) + '% discount' : 'Standard rate');
+          opt.textContent = (pkg.label || pkg.id) + ' · ' + range + ' · ' + detail;
+          packageSelect.append(opt);
         });
       }
-      if (planWrap && planSelect) {
-        planWrap.hidden = !configured || plans.length === 0;
-        if (plans.length) {
-          var prevPlan = planSelect.value;
-          planSelect.replaceChildren();
-          plans.forEach(function (pl, idx) {
-            var o = document.createElement('option');
-            o.value = pl.id;
-            o.textContent = (pl.name || pl.id) + (Number(pl.trialDays) > 0 ? ' · ' + pl.trialDays + '-day trial' : '');
-            if ((prevPlan && prevPlan === pl.id) || (!prevPlan && idx === 0)) o.selected = true;
-            planSelect.append(o);
-          });
-        }
+      if (rateMessage) {
+        rateMessage.textContent = pricing.branchRateConfigured
+          ? 'Additional branch rates are configured. Your estimate updates as you change billing frequency, branches or package.'
+          : 'The base subscription for one branch is shown. Per-branch add-on rates are confirmed on your tailored quotation — request a quote for multiple branches or Enterprise.';
       }
-      if (planHint) {
-        var curPlan = plans.find(function (pl) { return planSelect && pl.id === planSelect.value; }) || plans[0] || null;
-        planHint.textContent = curPlan && curPlan.summary ? curPlan.summary : 'Choose the plan that matches your organisation.';
-      }
-      var catalog = (p && Array.isArray(p.addonCatalog) && p.addonCatalog.length) ? p.addonCatalog.filter(function (ad) { return ad && ad.price !== null && ad.price !== undefined; }) : [];
-      if (addonWrap && addonList) {
-        addonWrap.hidden = !configured || catalog.length === 0;
-        addonList.replaceChildren();
-        catalog.forEach(function (ad) {
-          var row = document.createElement('div');
-          row.className = 'pricing-addon-row';
-          row.setAttribute('data-pricing-addon-id', ad.id);
-          var info = document.createElement('div');
-          var strong = document.createElement('strong'); strong.textContent = ad.label || ad.id;
-          var small = document.createElement('small'); small.style.display = 'block'; small.style.color = 'var(--muted)';
-          small.textContent = money(sym, ad.price) + ' per ' + (ad.unit === 'cycle' ? 'billing cycle' : 'month');
-          info.append(strong, small);
-          var qty = document.createElement('input');
-          qty.type = 'number'; qty.min = '0'; qty.max = '1000'; qty.step = '1'; qty.value = '0';
-          qty.className = 'input'; qty.style.maxWidth = '92px';
-          qty.setAttribute('aria-label', 'Quantity for ' + (ad.label || ad.id));
-          qty.addEventListener('change', function () { if (state.pricing && state.pricing.configured) calculate(true); });
-          row.append(info, qty);
-          addonList.append(row);
-        });
-      }
-      if (checkoutLink) {
-        checkoutLink.hidden = !(configured && p && p.checkoutEnabled);
-        checkoutLink.setAttribute('aria-disabled', (configured && p && p.checkoutEnabled) ? 'false' : 'true');
-      }
-      if (!configured) {
-        state.quote = null;
-        if (breakdown) breakdown.replaceChildren();
-        setStatus('Request a tailored quote for your branches.');
-      } else {
-        setStatus('Review the configured rates and calculate a total for your branch count.');
-      }
-      if (configured) calculate(true);
+      if (formulaEl && pricing.formula) formulaEl.textContent = pricing.formula;
+      updateEnterpriseUi();
+      calculate(true);
     }
 
     function calculate(silent) {
-      var p = state.pricing;
-      if (!p || !p.configured) return;
-      var raw = branchesInput ? String(branchesInput.value || '').trim() : '';
+      var pricing = state.pricing;
+      if (!pricing || state.busy) return;
+      var n = currentBranches();
       setFieldError('branches', '');
-      if (!/^\d+$/.test(raw)) { setFieldError('branches', 'Please enter a whole number of branches.'); return; }
-      var n = parseInt(raw, 10);
-      if (n < 1 || n > 500) { setFieldError('branches', 'Number of branches must be between 1 and 500.'); return; }
+      if (n === null) {
+        if (!silent) setFieldError('branches', 'Please enter a whole number of branches between 1 and 500.');
+        if (!silent) setStatus('Enter a branch count between 1 and 500.');
+        return;
+      }
+      updateEnterpriseUi();
+      var pkg = packageSelect ? packageSelect.value : '';
       if (calcBtn) calcBtn.disabled = true;
-      setStatus('Calculating…');
+      state.busy = true;
+      setStatus('Calculating your estimate…');
+      var payload = {
+        branches: n,
+        cycle: cycleSelect ? cycleSelect.value : '',
+        packageId: pkg || ''
+      };
       fetch(API + '/public/pricing/quote', {
         method: 'POST',
         credentials: 'same-origin',
         headers: Object.assign({ 'Content-Type': 'application/json', Accept: 'application/json' }, CSRF ? { 'X-CSRF-Token': CSRF } : {}),
-        body: JSON.stringify({
-          branches: n,
-          billingCycle: cycleSelect ? cycleSelect.value : '',
-          planId: planSelect ? planSelect.value : '',
-          addons: selectedAddons(),
-          discountCode: discountInput ? discountInput.value.trim() : ''
-        })
+        body: JSON.stringify(payload)
       })
         .then(function (r) {
           try { var h = r.headers.get('X-CSRF-Token'); if (h) CSRF = h; } catch (_) {}
           return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; });
         })
         .then(function (res) {
-          if (calcBtn) calcBtn.disabled = false;
           if (res.ok && res.d.success && res.d.quote) {
             state.quote = res.d.quote;
             renderQuote(res.d.quote);
-            setStatus('Quote calculated on the server using the current configured rates.');
+            if (res.d.quote.enterpriseEnquiry) setStatus('Enterprise branch count detected. Review the estimate and send an Enterprise enquiry for a tailored quotation.');
+            else if (Number(res.d.quote.additionalBranches) > 0 && Number(res.d.quote.branchAddOnRate) <= 0) setStatus('Base subscription calculated. Additional branch pricing is confirmed on your tailored quotation.');
+            else setStatus('Estimate calculated on the server using the current configured rates.');
           } else {
             state.quote = null;
-            var msg = res.d.error || 'Could not calculate a quote.';
-            setFieldError('branches', msg);
+            var msg = res.d.error || 'Could not calculate an estimate right now.';
+            var baseOnly = n === 1 && !silent;
             setStatus(msg);
-            if (!silent && breakdown) breakdown.replaceChildren();
+            if (!silent) setFieldError('branches', msg);
+            renderUnavailable(n, msg, baseOnly);
           }
         })
         .catch(function () {
-          if (calcBtn) calcBtn.disabled = false;
           setStatus('Network error. Please try again or email us for a quote.');
+        })
+        .finally(function () {
+          state.busy = false;
+          if (calcBtn) calcBtn.disabled = false;
         });
+    }
+
+    function renderUnavailable(branches, message, baseOnly) {
+      if (!breakdown) return;
+      breakdown.replaceChildren();
+      var wrap = document.createElement('div');
+      wrap.className = 'pricing-unavailable';
+      var icon = document.createElement('span');
+      icon.className = 'material-symbols-outlined';
+      icon.textContent = 'request_quote';
+      var body = document.createElement('div');
+      var strong = document.createElement('strong');
+      strong.textContent = baseOnly ? 'Base subscription available for one branch' : 'Tailored quote required for ' + branches + ' branches';
+      var p = document.createElement('p');
+      p.textContent = message;
+      body.append(strong, p);
+      var links = document.createElement('div');
+      links.className = 'pricing-unavailable-actions';
+      var a = document.createElement('a');
+      a.className = 'btn btn-primary btn-sm';
+      var params = new URLSearchParams({ type: 'subscription', branches: String(branches) });
+      if (cycleSelect && cycleSelect.value) params.set('cycle', cycleSelect.value);
+      if (packageSelect && packageSelect.value) params.set('package', packageSelect.value);
+      a.href = 'contact?' + params.toString() + '#contact-form';
+      a.textContent = 'Request a tailored quote';
+      links.append(a);
+      wrap.append(icon, body, links);
+      breakdown.append(wrap);
     }
 
     function renderQuote(q) {
       if (!breakdown) return;
-      var sym = q.currencySymbol || q.currency || '';
+      var symbol = q.currencySymbol || '₹';
       breakdown.replaceChildren();
-      function row(label, value, cls) {
-        var d = document.createElement('div'); d.className = 'row' + (cls ? ' ' + cls : '');
-        var l = document.createElement('span'); l.textContent = label;
-        var v = document.createElement('span'); v.textContent = value;
-        d.append(l, v); breakdown.append(d);
+      function row(label, value, cls, hint) {
+        var d = document.createElement('div');
+        d.className = 'row' + (cls ? ' ' + cls : '');
+        var left = document.createElement('span');
+        left.textContent = label;
+        if (hint) {
+          var small = document.createElement('small');
+          small.className = 'row-hint';
+          small.textContent = hint;
+          left.append(small);
+        }
+        var right = document.createElement('span');
+        right.textContent = value;
+        d.append(left, right);
+        breakdown.append(d);
       }
-      if (q.planName) row('Selected plan', q.planName + (Number(q.trialDays) > 0 ? ' (' + q.trialDays + '-day trial available)' : ''));
-      row('Base subscription (' + q.billingCycleLabel + ')', money(sym, q.baseSubscription));
-      row('Included branches', String(q.includedBranches));
-      row('Additional branches × add-on rate', q.additionalBranches + ' × ' + money(sym, q.branchAddOnRate) + ' = ' + money(sym, q.branchAddOns));
-      if (Array.isArray(q.addonLines) && q.addonLines.length) {
-        q.addonLines.forEach(function (line) {
-          row('Add-on: ' + line.label + ' × ' + line.quantity, money(sym, line.total));
-        });
+      row('Base Subscription (' + q.billingCycleLabel + ')', money(symbol, q.baseSubscription), '', 'Includes ' + q.includedBranches + ' branch' + (Number(q.includedBranches) === 1 ? '' : 'es') + '. Billed for ' + q.billingMonths + ' month' + (Number(q.billingMonths) === 1 ? '' : 's') + '.');
+      row('Branch package', q.packageLabel || 'Standard', '', Number(q.packageDiscountPct) > 0 ? Number(q.packageDiscountPct) + '% discount applies to eligible additional-branch charges.' : 'No package discount on additional branches.');
+      row('Included Branches', String(q.includedBranches));
+      row('Additional Branches', String(q.additionalBranches));
+      if (Number(q.additionalBranches) > 0) {
+        row('Per-branch charge', money(symbol, q.branchAddOnRate), '', 'Per branch per month × ' + q.billingMonths + ' month' + (Number(q.billingMonths) === 1 ? '' : 's') + '.');
+        row('Branch charges (before discounts)', money(symbol, q.branchAddOns));
+        if (Number(q.branchCycleDiscountAmount) > 0) row('Billing-cycle discount on branches', '−' + money(symbol, q.branchCycleDiscountAmount));
+        if (Number(q.packageDiscountAmount) > 0) row('Package discount (' + Number(q.packageDiscountPct) + '%)', '−' + money(symbol, q.packageDiscountAmount));
+        row('Additional branches after discounts', money(symbol, Math.max(0, Number(q.branchAddOns) - Number(q.branchCycleDiscountAmount || 0) - Number(q.packageDiscountAmount || 0))));
       }
-      if (q.billingMonths > 1) row('Billing period', q.billingMonths + ' months');
-      if (Number(q.cycleDiscountAmount) > 0) row('Cycle discount (' + q.discountPct + '%)', '−' + money(sym, q.cycleDiscountAmount));
-      if (q.discountCode && Number(q.promoDiscountAmount) > 0) row('Promotion ' + q.discountCode.code + ' (' + q.discountCode.label + ')', '−' + money(sym, q.promoDiscountAmount));
-      row('Subtotal', money(sym, q.subtotal));
-      row((q.taxLabel || 'Applicable taxes') + ' (' + Number(q.taxRate) + '%)', money(sym, q.taxAmount));
-      row('Total payable', money(sym, q.total), 'total');
+      if (Number(q.baseCycleSavings) > 0) row('Billing-cycle saving on base', '−' + money(symbol, q.baseCycleSavings));
+      if (Array.isArray(q.addonLines) && q.addonLines.length) q.addonLines.forEach(function (line) { row('Add-on: ' + line.label + ' × ' + line.quantity, money(symbol, line.total)); });
+      if (q.discountCode && Number(q.promoDiscountAmount) > 0) row('Promotion ' + q.discountCode.code, '−' + money(symbol, q.promoDiscountAmount));
+      row('Billing period', q.billingMonths + ' month' + (Number(q.billingMonths) === 1 ? '' : 's'));
+      row('Subtotal', money(symbol, q.subtotal));
+      row((q.taxLabel || 'Applicable taxes') + ' (' + Number(q.taxRate) + '%)', money(symbol, q.taxAmount), '', Number(q.taxRate) > 0 ? 'Applied to the subtotal.' : 'GST is added to the invoice where applicable.');
+      row('Total payable', money(symbol, q.total), 'total');
+      if (formulaEl && q.formula) formulaEl.textContent = q.formula + '.';
 
-      var summary = 'Subscription quote: ' + q.branches + ' branch(es), ' + q.billingCycleLabel + ' billing. ' + q.formula + '. Total: ' + money(sym, q.total) + ' (base ' + money(sym, q.baseSubscription) + ', additional branches ' + q.additionalBranches + ' × ' + money(sym, q.branchAddOnRate) + ' = ' + money(sym, q.branchAddOns) + ', taxes ' + money(sym, q.taxAmount) + ').';
-      var params = new URLSearchParams({ type: 'subscription', branches: String(q.branches), cycle: q.billingCycle });
-      if (q.planId && q.planId !== 'default') params.set('plan', q.planId);
-      if (q.discountCode && q.discountCode.code) params.set('promo', q.discountCode.code);
-      var target = 'contact?' + params.toString() + '#contact-form';
-      if (enquiryLink) enquiryLink.href = target;
-      if (checkoutLink) {
-        checkoutLink.href = target;
-        var allowed = !!(state.pricing && state.pricing.checkoutEnabled);
-        checkoutLink.setAttribute('aria-disabled', allowed ? 'false' : 'true');
-        if (allowed) checkoutLink.hidden = false;
-      }
+      var params = new URLSearchParams({
+        type: 'subscription', branches: String(q.branches), cycle: q.billingCycle
+      });
+      if (q.packageId) params.set('package', q.packageId);
+      if (q.enterpriseEnquiry) params.set('enterprise', '1');
+      if (enquiryLink) enquiryLink.href = 'contact?' + params.toString() + '#contact-form';
+      if (enterpriseBtn) enterpriseBtn.href = enchantHref(params);
       var msgField = document.querySelector('[data-contact-form] [name="message"]');
       if (msgField && !msgField.value.trim()) {
-        var pref = summary;
-        var pre = (state.pricing && state.pricing.planName) || 'OxyFit Subscription';
-        msgField.value = 'I would like to proceed with ' + pre + '. ' + pref;
+        msgField.value = 'I would like a subscription quote for ' + q.branches + ' branch' + (q.branches === 1 ? '' : 'es') + ' on ' + q.billingCycleLabel + ' billing' + (q.packageLabel ? ' (' + q.packageLabel + ')' : '') + '. Estimated total: ' + money(symbol, q.total) + ' including ' + (q.taxLabel || 'taxes') + ' of ' + money(symbol, q.taxAmount) + '.';
       }
     }
 
     var initial = null;
     try { initial = JSON.parse(root.getAttribute('data-initial-pricing') || 'null'); } catch (_) { initial = null; }
-    if (initial) renderPricing(initial);
-    if (!initial) {
-      fetch(API + '/public/pricing', { credentials: 'same-origin', cache: 'no-store' })
+    function refreshFromApi() {
+      return fetch(API + '/public/pricing', { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) {
           var p = d && d.pricing;
@@ -853,17 +863,31 @@
           renderPricing(p);
         })
         .catch(function () {
-          setStatus('Request a tailored quote for your branches.');
-          if (enquiryView) enquiryView.hidden = false;
-          if (calculatorView) calculatorView.hidden = true;
+          setStatus('Pricing is currently being updated. Please request a tailored quote.');
+          if (breakdown) {
+            breakdown.replaceChildren();
+            var p = document.createElement('p');
+            p.className = 'pricing-breakdown-empty';
+            p.textContent = 'Our team will confirm current pricing and branch rates on your quotation.';
+            breakdown.append(p);
+          }
         });
     }
+    if (initial && Array.isArray(initial.billingCycles) && initial.billingCycles.length) renderPricing(initial);
+    else refreshFromApi();
+
     if (form) {
       form.addEventListener('submit', function (e) { e.preventDefault(); calculate(false); });
-      if (branchesInput) branchesInput.addEventListener('input', function () { setFieldError('branches', ''); });
-      if (cycleSelect) cycleSelect.addEventListener('change', function () { if (state.pricing && state.pricing.configured) calculate(true); });
-      if (planSelect) planSelect.addEventListener('change', function () { if (state.pricing && state.pricing.configured) { renderPricing(state.pricing); } });
-      if (discountInput) discountInput.addEventListener('input', function () { setFieldError('discountCode', ''); });
+      if (branchesInput) branchesInput.addEventListener('input', function () { setFieldError('branches', ''); updateEnterpriseUi(); });
+      if (branchesInput) branchesInput.addEventListener('change', function () { calculate(true); });
+      if (cycleSelect) cycleSelect.addEventListener('change', function () {
+        if (pricingRoot) {
+          var btn = $('[data-cycle="' + cycleSelect.value + '"]', pricingRoot);
+          if (btn) btn.click();
+        }
+        calculate(true);
+      });
+      if (packageSelect) packageSelect.addEventListener('change', function () { updateEnterpriseUi(); calculate(true); });
       if (calcBtn) calcBtn.addEventListener('click', function () { calculate(false); });
     }
   }

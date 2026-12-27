@@ -1,0 +1,20 @@
+{
+  "project": "OxyFit Documentation",
+  "repository": "https://github.com/OxyFit/Docs",
+  "version": "2.1.0",
+  "ecosystemRelease": "2026.12.27",
+  "releaseDate": "2026-12-27",
+  "status": "Current",
+  "compatibility": {
+    "core": "2.1.0",
+    "public": "2.1.0",
+    "docs": "2.1.0",
+    "legalSite": "1.1.0",
+    "legalPolicy": "1.0"
+  },
+  "previousRelease": {
+    "version": "2.0.0",
+    "ecosystemRelease": "2026.12.25",
+    "releaseDate": "2026-12-26"
+  }
+}

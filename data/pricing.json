@@ -1,0 +1,126 @@
+{
+  "currency": "INR",
+  "currencySymbol": "₹",
+  "baseMonthly": 1799,
+  "baseSubscription": 1799,
+  "branchAddOnRate": null,
+  "includedBranches": 1,
+  "baseConfigured": true,
+  "branchRateConfigured": false,
+  "configured": false,
+  "checkoutEnabled": false,
+  "taxRate": 0,
+  "taxLabel": "GST",
+  "taxNote": "Prices exclude GST. GST is added to the invoice where applicable.",
+  "billingNote": "Every plan includes every feature. Longer billing cycles simply cost less per month.",
+  "planName": "OxyFit Subscription",
+  "planSummary": "Complete OxyFit platform with one branch included. Every subscription includes every product feature; additional branches are charged at the configured branch rate.",
+  "defaultCycle": "monthly",
+  "billingCycles": [
+    {
+      "key": "monthly",
+      "id": "monthly",
+      "name": "Monthly",
+      "label": "Monthly",
+      "months": 1,
+      "price": 1799,
+      "perMonth": 1799,
+      "discountPct": 0,
+      "badge": "",
+      "summary": "Pay month to month. Cancel any time.",
+      "popular": false
+    },
+    {
+      "key": "quarterly",
+      "id": "quarterly",
+      "name": "3 months",
+      "label": "3 months",
+      "months": 3,
+      "price": 5099,
+      "perMonth": 1699.67,
+      "discountPct": 5,
+      "badge": "Save 5%",
+      "summary": "Billed every 3 months.",
+      "popular": false
+    },
+    {
+      "key": "half_yearly",
+      "id": "half_yearly",
+      "name": "6 months",
+      "label": "6 months",
+      "months": 6,
+      "price": 9699,
+      "perMonth": 1616.5,
+      "discountPct": 10,
+      "badge": "Save 10%",
+      "summary": "Billed every 6 months.",
+      "popular": false
+    },
+    {
+      "key": "yearly",
+      "id": "yearly",
+      "name": "Yearly",
+      "label": "Yearly",
+      "months": 12,
+      "price": 17990,
+      "perMonth": 1499.17,
+      "discountPct": 16.67,
+      "badge": "2 months free",
+      "summary": "Billed once a year — pay for 10 months, get 12.",
+      "popular": true
+    }
+  ],
+  "included": [
+    "Every module and every role",
+    "Member portal with online fee payment",
+    "Multiple branches and staff accounts",
+    "Email and WhatsApp notifications",
+    "Data export to CSV and Excel",
+    "Onboarding help and email support"
+  ],
+  "inclusions": [
+    "Every module and every role",
+    "Member portal with online fee payment",
+    "Multiple branches and staff accounts",
+    "Email and WhatsApp notifications",
+    "Data export to CSV and Excel",
+    "Onboarding help and email support"
+  ],
+  "branchPackages": [
+    { "id": "standard", "label": "Standard (pay per additional branch)", "minBranches": 1, "maxBranches": 2, "discountPct": 0, "enterprise": false },
+    { "id": "branch_3", "label": "3-branch package", "minBranches": 3, "maxBranches": 3, "discountPct": 10, "enterprise": false },
+    { "id": "up_to_5", "label": "Up to 5 branches", "minBranches": 4, "maxBranches": 5, "discountPct": 0, "enterprise": false },
+    { "id": "up_to_10", "label": "Up to 10 branches", "minBranches": 6, "maxBranches": 10, "discountPct": 0, "enterprise": false },
+    { "id": "enterprise", "label": "Enterprise (11+ branches)", "minBranches": 11, "maxBranches": 500, "discountPct": 0, "enterprise": true }
+  ],
+  "addons": [],
+  "addonCatalog": [],
+  "notes": "Base subscription includes one branch. Additional branch charges and package discounts are confirmed on your quotation. Existing subscriptions and issued invoices are never altered by later price changes.",
+  "formula": "Subtotal = Base subscription for the billing period + eligible additional-branch charges (after billing-cycle and package discounts) + optional add-ons. Tax is added to the subtotal where applicable.",
+  "faq": [
+    {
+      "q": "Is there a setup fee?",
+      "a": "No. The plan price is all you pay. Onboarding help is included."
+    },
+    {
+      "q": "Do longer plans unlock more features?",
+      "a": "No. Every plan has every feature. Monthly, 3-month, 6-month and yearly plans only reduce the monthly cost."
+    },
+    {
+      "q": "How do multiple branches work?",
+      "a": "Every subscription includes one branch in the base price. Additional branches are charged per branch at the configured branch rate. The 3-branch package (one included branch plus two additional branches) includes a 10% discount on eligible branch charges, and larger packages are available up to Enterprise."
+    },
+    {
+      "q": "Can I switch plans later?",
+      "a": "Yes. You can move to a longer or shorter billing cycle at your next renewal."
+    },
+    {
+      "q": "How do I pay?",
+      "a": "By UPI, net banking or bank transfer. You receive a GST invoice for every payment where GST applies."
+    },
+    {
+      "q": "What happens to my data if I stop?",
+      "a": "You can export all members, payments and attendance to CSV or Excel at any time, including before you cancel."
+    }
+  ]
+}

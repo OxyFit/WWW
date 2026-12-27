@@ -259,6 +259,7 @@ function oxyDocsMarkdown(string $md, string $base, string $siteUrl): string {
     $inCode = false;
     $code = [];
     $headingIds = [];
+    $table = null;
     $flushPara = static function () use (&$para, &$html, $base, $siteUrl) {
         if ($para) {
             $html .= '<p>' . oxyDocsInline(implode(' ', $para), $base, $siteUrl) . "</p>\n";
@@ -275,7 +276,32 @@ function oxyDocsMarkdown(string $md, string $base, string $siteUrl): string {
             $list = null;
         }
     };
+    $flushTable = static function () use (&$table, &$html, $base, $siteUrl) {
+        if ($table) {
+            $html .= '<div class="docs-table-wrap"><table class="docs-md-table">';
+            if (!empty($table['head'])) {
+                $html .= '<thead><tr>';
+                foreach ($table['head'] as $cell) $html .= '<th scope="col">' . oxyDocsInline($cell, $base, $siteUrl) . '</th>';
+                $html .= '</tr></thead>';
+            }
+            $html .= '<tbody>';
+            foreach ($table['rows'] as $row) {
+                $html .= '<tr>';
+                foreach ($row as $i => $cell) {
+                    $html .= $i === 0 ? '<th scope="row">' : '<td>';
+                    $html .= oxyDocsInline($cell, $base, $siteUrl);
+                    $html .= $i === 0 ? '</th>' : '</td>';
+                }
+                $html .= '</tr>';
+            }
+            $html .= '</tbody></table></div>' . "\n";
+            $table = null;
+        }
+    };
     foreach ($lines as $line) {
+        if (!preg_match('/^\|(.+)\|\s*$/', $line)) {
+            $flushTable();
+        }
         if (preg_match('/^```/', $line)) {
             if (!$inCode) {
                 $flushPara(); $flushList();
@@ -336,12 +362,24 @@ function oxyDocsMarkdown(string $md, string $base, string $siteUrl): string {
             $html .= '<blockquote class="' . trim($calloutClass) . '">' . oxyDocsInline($quote, $base, $siteUrl) . "</blockquote>\n";
             continue;
         }
-        if (preg_match('/^\|(.+)\|\s*$/', $line)) {
-            // Simple single-row bold table handling is not needed; render as paragraph text.
+        if (preg_match('/^\|(.+)\|\s*$/', $line, $tm)) {
+            $flushPara(); $flushList();
+            $cells = array_map(static fn($c) => trim($c), explode('|', $tm[1]));
+            $isSeparator = true;
+            foreach ($cells as $c) {
+                if (!preg_match('/^:?-{3,}:?$/', $c)) { $isSeparator = false; break; }
+            }
+            if ($isSeparator) continue;
+            if ($table === null) {
+                $table = ['head' => $cells, 'rows' => []];
+            } else {
+                $table['rows'][] = $cells;
+            }
+            continue;
         }
         $para[] = trim($line);
     }
-    $flushPara(); $flushList();
+    $flushPara(); $flushList(); $flushTable();
     if ($inCode && $code) {
         $html .= '<pre><code>' . htmlspecialchars(implode("\n", $code), ENT_QUOTES, 'UTF-8') . "</code></pre>\n";
     }
@@ -368,8 +406,10 @@ if ($notFound) {
 }
 
 $releaseVersions = is_array($manifest['versions'] ?? null) ? $manifest['versions'] : [];
+$projectVersions = is_array($manifest['projectVersions'] ?? null) ? $manifest['projectVersions'] : [];
+$ecosystemRelease = (string)($manifest['ecosystemRelease'] ?? '');
 $manifestCurrentVersion = (string)($manifest['currentVersion'] ?? '');
-$docsVersion = $manifestCurrentVersion !== '' ? $manifestCurrentVersion : '2.0.0';
+$docsVersion = $manifestCurrentVersion !== '' ? $manifestCurrentVersion : '2.1.0';
 $versionFile = $appRoot . '/version.txt';
 if (is_file($versionFile)) {
     $vf = trim((string)@file_get_contents($versionFile));
@@ -459,18 +499,23 @@ if ($topic) {
 </head>
 <body style="--brand: <?= oxyDocsE($brandColor) ?>">
   <a class="skip-link" href="#docs-main">Skip to content</a>
-  <header class="docs-header">
-    <div class="docs-container docs-header-row">
+  <header class="site-header docs-header">
+    <div class="container header-row docs-header-row">
       <button type="button" class="docs-menu-btn" data-docs-menu aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation menu"><span class="material-symbols-outlined">menu</span></button>
-      <a class="docs-brand" href="<?= oxyDocsE($base) ?>/">
-        <img src="<?= oxyDocsE($logoUrl) ?>" alt="<?= oxyDocsE($appTitle) ?>" class="docs-logo">
-        <span class="docs-brand-text">Docs</span>
+      <a class="brand docs-brand" href="<?= oxyDocsE($base) ?>/">
+        <img src="<?= oxyDocsE($logoUrl) ?>" alt="<?= oxyDocsE($appTitle) ?>" class="brand-logo docs-logo">
+        <span class="docs-brand-text">Documentation</span>
       </a>
-      <div class="docs-header-actions">
-        <a class="docs-header-link" href="<?= oxyDocsE($siteUrl) ?>">Product website</a>
-        <a class="docs-header-link" href="<?= oxyDocsE($siteUrl) ?>/support">Support</a>
+      <nav class="main-nav docs-main-nav" aria-label="Main">
+        <ul class="nav-list" role="list">
+          <li class="nav-item"><a class="nav-trigger" href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a></li>
+          <li class="nav-item"><a class="nav-trigger" href="<?= oxyDocsE($siteUrl) ?>/about">About</a></li>
+          <li class="nav-item"><a class="nav-trigger" href="<?= oxyDocsE($siteUrl) ?>/bugs">Bug Tracker</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions docs-header-actions">
         <span class="docs-version-badge" title="Current documentation version">Current · v<?= oxyDocsE($docsVersion) ?></span>
-        <a class="docs-btn docs-demo-btn" href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a>
+        <a class="btn btn-demo btn-sm docs-demo-btn" href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a>
       </div>
     </div>
   </header>
@@ -509,7 +554,7 @@ if ($topic) {
         <span class="material-symbols-outlined">search_off</span>
         <h1>Page not found</h1>
         <p>We couldn't find that documentation page. Try searching, or start from the <a href="<?= oxyDocsE($base) ?>/">documentation home</a>.</p>
-        <a class="docs-btn" href="<?= oxyDocsE($base) ?>/">Back to documentation</a>
+        <a class="btn btn-primary btn-sm" href="<?= oxyDocsE($base) ?>/">Back to documentation</a>
       </div>
 <?php elseif ($isHome): ?>
       <div class="docs-hero">
@@ -538,7 +583,7 @@ if ($topic) {
           <div>
             <span class="docs-eyebrow"><span class="material-symbols-outlined">history</span> Release history</span>
             <h2 id="version-history-title">Documentation versions</h2>
-            <p>Current published version: <strong>v<?= oxyDocsE($docsVersion) ?></strong>. Only released versions with verified dates are listed.</p>
+            <p>Current documentation version: <strong>v<?= oxyDocsE($docsVersion) ?></strong><?php if (!empty($projectVersions)): ?> · Core v<?= oxyDocsE((string)($projectVersions['core'] ?? $docsVersion)) ?> · Public v<?= oxyDocsE((string)($projectVersions['public'] ?? $docsVersion)) ?> · Legal site v<?= oxyDocsE((string)($projectVersions['legalSite'] ?? $docsVersion)) ?> (policy set v<?= oxyDocsE((string)($projectVersions['legalPolicy'] ?? '1.0')) ?>)<?php endif; ?><?php if ($ecosystemRelease !== ''): ?> · Ecosystem release <strong><?= oxyDocsE($ecosystemRelease) ?></strong><?php endif; ?>. Only released versions with verified dates are listed. See the <a href="<?= oxyDocsE($base) ?>/release-compatibility">release compatibility matrix</a>.</p>
           </div>
           <form class="docs-version-picker" method="get" action="<?= oxyDocsE($base) ?>/">
             <label for="docs-version-select">Version</label>
@@ -599,8 +644,8 @@ if ($topic) {
           <p>Our team replies to sales, billing and technical questions within one business day.</p>
         </div>
         <div class="docs-home-cta-actions">
-          <a class="docs-btn" href="<?= oxyDocsE($siteUrl) ?>/contact">Contact us</a>
-          <a class="docs-btn docs-btn-ghost" href="<?= oxyDocsE($siteUrl) ?>/faq">Read the FAQ</a>
+          <a class="btn btn-primary btn-sm" href="<?= oxyDocsE($siteUrl) ?>/contact">Contact us</a>
+          <a class="btn btn-demo btn-sm" href="<?= oxyDocsE($siteUrl) ?>/pricing#faq">Read the pricing FAQ</a>
         </div>
       </section>
 <?php elseif ($topic): ?>
@@ -641,16 +686,50 @@ if ($topic) {
     </main>
   </div>
 
-  <footer class="docs-footer">
-    <div class="docs-container docs-footer-row">
-      <p>&copy; <?= date('Y') ?> <?= oxyDocsE($appTitle) ?> v<?= oxyDocsE($docsVersion) ?>. All rights reserved.</p>
-      <nav aria-label="Footer">
-        <a href="<?= oxyDocsE($siteUrl) ?>">Website</a>
-        <a href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a>
-        <a href="<?= oxyDocsE($domain['legalUrl'] ?? ($siteUrl . '/privacy')) ?>/privacy">Privacy</a>
-        <a href="<?= oxyDocsE($domain['legalUrl'] ?? ($siteUrl . '/terms')) ?>/terms">Terms</a>
-        <a href="<?= oxyDocsE($domain['legalUrl'] ?? ($siteUrl . '/cookies')) ?>/cookies">Cookies</a>
-        <a href="<?= oxyDocsE($base) ?>/#version-history">Version history</a>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="<?= oxyDocsE($logoUrl) ?>" alt="<?= oxyDocsE($appTitle) ?>" class="footer-logo">
+        <p>Membership management software for gyms, studios and sports academies.</p>
+        <a href="mailto:<?= oxyDocsE($enquiryEmail) ?>" class="footer-contact"><span class="material-symbols-outlined">mail</span><?= oxyDocsE($enquiryEmail) ?></a>
+        <a href="tel:<?= oxyDocsE($contactPhoneE164) ?>" class="footer-contact"><span class="material-symbols-outlined">call</span><?= oxyDocsE($contactPhone) ?></a>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul role="list">
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/">Home</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/pricing">Pricing</a></li>
+          <li><a href="<?= oxyDocsE($base) ?>/">Documentation</a></li>
+          <li><a href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul role="list">
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/about">About</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/bugs">Bug Tracker</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul role="list">
+          <li><a href="<?= oxyDocsE($base) ?>/">Documentation</a></li>
+          <li><a href="<?= oxyDocsE($base) ?>/#version-history">Version history</a></li>
+          <li><a href="<?= oxyDocsE($base) ?>/release-compatibility">Compatibility matrix</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/pricing#calculator">Branch calculator</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <div class="footer-legal">
+        <p>© 2026 CONZEX. All rights reserved. Use of this site signifies your acceptance of CONZEX's terms and privacy practices. CONZEX is a brand of CONZEX GLOBAL PRIVATE LIMITED. All other trademarks remain the property of their respective owners.</p>
+        <p class="footer-cin">CIN: U62090PN2024PTC233073</p>
+      </div>
+      <nav class="footer-legal-links" aria-label="Legal">
+        <a href="<?= oxyDocsE(rtrim((string)($domain['legalUrl'] ?? 'https://legal.oxyfit.org'), '/')) ?>/terms">Terms</a>
+        <a href="<?= oxyDocsE(rtrim((string)($domain['legalUrl'] ?? 'https://legal.oxyfit.org'), '/')) ?>/privacy">Privacy</a>
+        <a href="<?= oxyDocsE(rtrim((string)($domain['legalUrl'] ?? 'https://legal.oxyfit.org'), '/')) ?>/cookies">Cookies</a>
       </nav>
     </div>
   </footer>
