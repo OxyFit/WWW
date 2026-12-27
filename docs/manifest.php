@@ -368,26 +368,28 @@ return json_decode(<<<'JSON'
       "status": "Current",
       "type": "Feature and rebuild release",
       "ecosystemRelease": "2026.12.27",
-      "summary": "Second full ecosystem rebuild: historical subscription pricing and branch calculator restored, Public site streamlined, Docs and Legal unified with the Public design system, and coordinated release metadata introduced.",
+      "summary": "Second full ecosystem rebuild: historical subscription pricing and branch calculator restored, Public marketing navigation and pages restored with Product/Services mega menus, Docs and Legal unified with the Public design system, and coordinated release metadata with all four project software versions aligned at 2.1.0.",
       "features": [
         "Public pricing restored from the verified historical pricing presentation with Monthly (Rs 1,799 base), 3-month, 6-month and Yearly billing cycles and all features included in every cycle",
         "Backend-validated branch pricing calculator with included branch, additional branch charges, configurable branch packages (including the 3-branch 10% discount tier), applicable tax and enterprise enquiry state",
         "Authorised platform pricing management for administrators and configured pricing managers with version history and immutable subscription pricing snapshots",
-        "Public website header navigation restricted to Contact, About and Bug Tracker while retaining Home, Pricing, Bug Tracker, About, Contact and redirect routes",
-        "Shared ecosystem release identifier and four-project compatibility matrix documented alongside per-project release metadata and changelogs",
+        "Public website header navigation restored with Product and Services mega menus, Pricing, direct About/FAQ/Contact/Bug Tracker links and a Live Demo button, with no Company grouping; Product overview, Features, Services, Demo and FAQ pages restored and /solutions redirected to /services",
+        "Shared ecosystem release identifier and four-project compatibility matrix documented alongside per-project release metadata and changelogs, with Core/Public/Docs/Legal site software versions aligned at 2.1.0 while the legal policy set stays independently versioned at 1.0",
         "Documentation and Legal headers, footers, typography, colour tokens and components unified with the Public product website"
       ],
       "improvements": [
         "Footer logo enlarged approximately 40% with consistent branding, Documentation link, CONZEX copyright wording and CIN across Public, Docs and Legal",
         "Legal policy links removed from the Legal main header and kept only in the footer copyright/legal section; duplicate ownership blocks removed from Legal content",
         "Docs and Legal now use Plus Jakarta Sans, the OxyFit colour system, shared header/footer layout and the global maximum 10px corner radius",
-        "Public obsolete marketing and duplicate legal pages removed, dead links replaced and pricing enquiry links prefill the contact form",
+        "Restored Public marketing pages updated to the shared design, central contact details and current legal URLs; duplicate legal pages remain on legal.oxyfit.org and legacy links were replaced",
+        "Public navigation uses accessible Product/Services mega menus on desktop and collapsible grouped links on mobile, with no Company menu or grouping",
         "Docs buttons, version history notes and compatibility links refined; search, breadcrumbs, on-page contents, prev/next navigation and image lightbox preserved",
         "Footer mobile-app promotional store badges removed from the Public footer while Core mobile app infrastructure remains intact"
       ],
       "fixes": [
         "Restored historical pricing figures and billing cycle labels from verified Public history instead of arbitrary pricing",
-        "Corrected Public clean-URL checks, stale navigation references and obsolete footer links",
+        "Corrected Public clean-URL checks, navigation references and legacy links across restored marketing pages",
+        "Restored Product, Features, Services, Demo and FAQ pages and redirected the legacy Solutions URL to canonical Services",
         "Fixed stale Docs call-to-action styling and the obsolete pricing/FAQ link on the documentation home",
         "Removed duplicate company ownership and CIN blocks outside the footer copyright section"
       ],
@@ -398,9 +400,9 @@ return json_decode(<<<'JSON'
         "Pricing configuration updates are audit logged and partial updates preserve omitted configuration keys"
       ],
       "breakingChanges": [
-        "Public header navigation contains only Contact, About and Bug Tracker",
-        "Obsolete public routes (/product, /features, /solutions, /company, /faq, /support, /demo, /services, /privacy, /terms, /cookie) now return 404; legal policies are served from legal.oxyfit.org",
+        "Legacy Public /solutions URL now 301 redirects to canonical /services; duplicate Public legal pages (/privacy, /terms, /cookie) and unused /company and /support routes remain removed",
         "Legal header no longer exposes legal policy links; policy navigation remains in the Legal sidebar and Terms/Privacy/Cookies remain in the footer legal section",
+        "Legal site software version is aligned to 2.1.0 with Core, Public and Docs; the legal policy set remains independently versioned at 1.0",
         "Additional-branch pricing requires an authorised administrator or pricing manager to configure the per-branch rate before multi-branch quotes can be calculated"
       ],
       "migrations": [
@@ -461,7 +463,7 @@ return json_decode(<<<'JSON'
     "core": "2.1.0",
     "public": "2.1.0",
     "docs": "2.1.0",
-    "legalSite": "1.1.0",
+    "legalSite": "2.1.0",
     "legalPolicy": "1.0"
   }
 }

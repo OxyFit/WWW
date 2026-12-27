@@ -196,6 +196,93 @@ function oxyPublicWhatsappUrl(): string {
     return 'https://wa.me/' . ltrim(oxyPublicContactPhoneE164(), '+');
 }
 
+/** Product and Services mega-menu content, generated from the shared Public data files. */
+function oxyPublicMenuData(): array {
+    $features = oxyPublicData('features')['categories'] ?? [];
+    $services = oxyPublicData('solutions')['solutions'] ?? [];
+    return [
+        'product' => [
+            'label' => 'Product',
+            'id' => 'mega-product',
+            'items' => array_map(static fn($c) => [
+                'href' => 'features#' . ($c['id'] ?? ''),
+                'icon' => $c['icon'] ?? 'bolt',
+                'title' => $c['title'] ?? '',
+                'desc' => $c['summary'] ?? '',
+            ], $features),
+            'aside' => [
+                'eyebrow' => 'All-in-one platform',
+                'heading' => 'One workspace for your whole business',
+                'text' => 'Members, attendance, fees, payments, CRM and WhatsApp work together on one shared member record.',
+                'buttons' => [
+                    ['label' => 'Product overview', 'href' => 'product', 'class' => 'btn btn-primary btn-sm'],
+                    ['label' => 'Explore all features', 'href' => 'features', 'class' => 'text-link'],
+                ],
+            ],
+        ],
+        'services' => [
+            'label' => 'Services',
+            'id' => 'mega-services',
+            'items' => array_map(static fn($s) => [
+                'href' => 'services#' . ($s['id'] ?? ''),
+                'icon' => $s['icon'] ?? 'apartment',
+                'title' => $s['title'] ?? '',
+                'desc' => $s['summary'] ?? '',
+            ], $services),
+            'aside' => [
+                'eyebrow' => 'Built for your business',
+                'heading' => 'One platform, set up your way',
+                'text' => 'OxyFit uses your own words for members, trainers and branches, and switches on the modules your business needs.',
+                'buttons' => [
+                    ['label' => 'Explore all services', 'href' => 'services', 'class' => 'btn btn-primary btn-sm'],
+                    ['label' => 'Book a demo', 'href' => 'demo', 'class' => 'text-link'],
+                ],
+            ],
+        ],
+    ];
+}
+
+/** Reusable accessible mega-menu component for Product and Services (desktop nav). */
+function oxyPublicMegaMenu(string $key, array $menu, string $activeKey): void {
+    $item = $menu[$key] ?? null;
+    if (!$item || empty($item['items'])) return;
+    $isActive = $activeKey === $key ? ' is-active' : '';
+    $id = $item['id'] ?? ('mega-' . $key);
+    $label = $item['label'] ?? ucfirst($key);
+    $aside = $item['aside'] ?? [];
+    ?>
+          <li class="nav-item" data-mega>
+            <button type="button" class="nav-trigger<?= $isActive ?>" aria-expanded="false" aria-haspopup="true" aria-controls="<?= oxyE($id) ?>"><?= oxyE($label) ?> <span class="material-symbols-outlined">expand_more</span></button>
+            <div class="mega" id="<?= oxyE($id) ?>" role="region" aria-label="<?= oxyE($label) ?>">
+              <div class="mega-inner mega-product">
+                <ul class="mega-grid" role="list">
+<?php foreach ($item['items'] as $link): ?>
+                  <li><a class="mega-link" href="<?= oxyE($link['href']) ?>">
+                    <span class="mega-ico"><span class="material-symbols-outlined"><?= oxyE($link['icon']) ?></span></span>
+                    <span><strong><?= oxyE($link['title']) ?></strong><small><?= oxyE($link['desc']) ?></small></span>
+                  </a></li>
+<?php endforeach; ?>
+                </ul>
+                <aside class="mega-aside">
+<?php if (!empty($aside['eyebrow'])): ?>
+                  <p class="eyebrow"><?= oxyE($aside['eyebrow']) ?></p>
+<?php endif; ?>
+<?php if (!empty($aside['heading'])): ?>
+                  <h3><?= oxyE($aside['heading']) ?></h3>
+<?php endif; ?>
+<?php if (!empty($aside['text'])): ?>
+                  <p><?= oxyE($aside['text']) ?></p>
+<?php endif; ?>
+<?php foreach (($aside['buttons'] ?? []) as $btn): ?>
+                  <a href="<?= oxyE($btn['href']) ?>" class="<?= oxyE($btn['class'] ?? 'text-link') ?>"<?= !empty($btn['external']) ? ' target="_blank" rel="noopener"' : '' ?>><?= oxyE($btn['label']) ?><?php if (strpos((string)($btn['class'] ?? ''), 'text-link') !== false): ?> <span class="material-symbols-outlined">arrow_forward</span><?php endif; ?></a>
+<?php endforeach; ?>
+                </aside>
+              </div>
+            </div>
+          </li>
+<?php
+}
+
 function oxyPublicMainBannerConfig(): array {
     $b = oxyPublicBranding();
     $cfg = $b['mainBannerConfig'] ?? [];
@@ -376,11 +463,17 @@ function oxyPublicHeader(array $page): void {
     $slug = preg_replace('/\.php$/', '', (string)($page['file'] ?? ''));
     $canonical = !empty($page['canonical']) ? (string)$page['canonical'] : (OXY_PUBLIC_URL . '/' . ($slug === 'index' || $slug === '' ? '' : $slug));
     $GLOBALS['oxyPublicChrome'] = ['logo' => $logo, 'title' => $title];
-    $nav = [
-        'contact' => ['label' => 'Contact', 'href' => 'contact'],
+    $menu = oxyPublicMenuData();
+    $features = $menu['product']['items'] ?? [];
+    $services = $menu['services']['items'] ?? [];
+    $directLinks = [
+        'pricing' => ['label' => 'Pricing', 'href' => 'pricing'],
         'about' => ['label' => 'About', 'href' => 'about'],
+        'faq' => ['label' => 'FAQ', 'href' => 'faq'],
+        'contact' => ['label' => 'Contact', 'href' => 'contact'],
         'bugs' => ['label' => 'Bug Tracker', 'href' => 'bugs'],
     ];
+    $activeMega = in_array($active, ['product', 'features'], true) ? 'product' : (in_array($active, ['services', 'solutions'], true) ? 'services' : '');
     $isActive = fn(string $key) => $active === $key ? ' is-active' : '';
     ?>
 <!DOCTYPE html>
@@ -431,23 +524,48 @@ function oxyPublicHeader(array $page): void {
 
       <nav class="main-nav" aria-label="Main">
         <ul class="nav-list" role="list">
-<?php foreach ($nav as $key => $item): ?>
+<?php oxyPublicMegaMenu('product', $menu, $activeMega); ?>
+<?php oxyPublicMegaMenu('services', $menu, $activeMega); ?>
+<?php foreach ($directLinks as $key => $item): ?>
           <li class="nav-item"><a class="nav-trigger<?= $isActive($key) ?>" href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= oxyE($item['label']) ?></a></li>
 <?php endforeach; ?>
         </ul>
       </nav>
 
       <div class="header-actions">
+        <a class="btn btn-demo btn-sm" href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a>
         <button type="button" class="nav-toggle" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><span class="material-symbols-outlined">menu</span></button>
       </div>
     </div>
 
     <div class="mobile-nav" id="mobile-nav" hidden>
-<?php foreach ($nav as $key => $item): ?>
+      <details class="m-group"><summary>Product <span class="material-symbols-outlined">expand_more</span></summary>
+        <div class="m-links">
+          <a href="product"><span class="material-symbols-outlined">apps</span>Product overview</a>
+          <a href="features"><span class="material-symbols-outlined">grid_view</span>All features</a>
+<?php foreach ($features as $c): ?>
+          <a href="<?= oxyE($c['href']) ?>"><span class="material-symbols-outlined"><?= oxyE($c['icon']) ?></span><?= oxyE($c['title']) ?></a>
+<?php endforeach; ?>
+        </div>
+      </details>
+      <details class="m-group"><summary>Services <span class="material-symbols-outlined">expand_more</span></summary>
+        <div class="m-links">
+          <a href="services"><span class="material-symbols-outlined">category</span>All services</a>
+<?php foreach ($services as $s): ?>
+          <a href="<?= oxyE($s['href']) ?>"><span class="material-symbols-outlined"><?= oxyE($s['icon']) ?></span><?= oxyE($s['title']) ?></a>
+<?php endforeach; ?>
+        </div>
+      </details>
+<?php foreach ($directLinks as $key => $item): ?>
       <a class="m-top<?= $isActive($key) ?>" href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= oxyE($item['label']) ?></a>
 <?php endforeach; ?>
+      <div class="m-actions">
+        <a href="demo" class="btn btn-ghost">Book a demo</a>
+        <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-demo">Live Demo</a>
+      </div>
     </div>
   </header>
+  <div class="mega-scrim" data-mega-scrim></div>
 <?php
     oxyPublicMainBanner();
 }
@@ -600,16 +718,18 @@ function oxyPublicFooter(): void {
         <h4>Product</h4>
         <ul role="list">
           <li><a href="./">Home</a></li>
+          <li><a href="product">Product overview</a></li>
+          <li><a href="features">Features</a></li>
+          <li><a href="services">Services</a></li>
           <li><a href="pricing">Pricing</a></li>
-          <li><a href="<?= oxyE(OXY_DOCS_URL) ?>">Documentation</a></li>
-          <li><a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Company</h4>
+        <h4>Explore</h4>
         <ul role="list">
-          <li><a href="contact">Contact</a></li>
           <li><a href="about">About</a></li>
+          <li><a href="faq">FAQ</a></li>
+          <li><a href="contact">Contact</a></li>
           <li><a href="bugs">Bug Tracker</a></li>
         </ul>
       </div>
@@ -617,6 +737,7 @@ function oxyPublicFooter(): void {
         <h4>Resources</h4>
         <ul role="list">
           <li><a href="<?= oxyE(OXY_DOCS_URL) ?>">Documentation</a></li>
+          <li><a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a></li>
           <li><a href="pricing#calculator">Branch calculator</a></li>
           <li><a href="pricing#faq">Pricing FAQ</a></li>
           <li><a href="<?= oxyE(OXY_DOCS_URL) ?>/release-compatibility">Compatibility matrix</a></li>

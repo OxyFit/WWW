@@ -42,7 +42,7 @@ $highlight = array_slice($features, 0, 6);
       <p>Built for every kind of membership business</p>
       <div class="biz-list">
 <?php foreach ($solutions as $s): ?>
-        <span class="biz-item"><span class="material-symbols-outlined"><?= oxyE($s['icon']) ?></span><?= oxyE($s['title']) ?></span>
+        <a class="biz-item" href="services#<?= oxyE($s['id']) ?>"><span class="material-symbols-outlined"><?= oxyE($s['icon']) ?></span><?= oxyE($s['title']) ?></a>
 <?php endforeach; ?>
       </div>
     </div>
@@ -64,7 +64,7 @@ $highlight = array_slice($features, 0, 6);
         </article>
 <?php endforeach; ?>
       </div>
-      <p style="text-align:center;margin-top:32px"><a href="pricing#explorer" class="btn btn-ghost">Explore all <?= (int)$featureCount ?> features</a></p>
+      <p style="text-align:center;margin-top:32px"><a href="features" class="btn btn-ghost">Explore all <?= (int)$featureCount ?> features</a></p>
     </div>
   </section>
 

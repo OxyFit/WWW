@@ -698,16 +698,18 @@ if ($topic) {
         <h4>Product</h4>
         <ul role="list">
           <li><a href="<?= oxyDocsE($siteUrl) ?>/">Home</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/product">Product overview</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/features">Features</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/services">Services</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/pricing">Pricing</a></li>
-          <li><a href="<?= oxyDocsE($base) ?>/">Documentation</a></li>
-          <li><a href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Company</h4>
+        <h4>Explore</h4>
         <ul role="list">
-          <li><a href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/about">About</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/faq">FAQ</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/bugs">Bug Tracker</a></li>
         </ul>
       </div>
@@ -718,6 +720,8 @@ if ($topic) {
           <li><a href="<?= oxyDocsE($base) ?>/#version-history">Version history</a></li>
           <li><a href="<?= oxyDocsE($base) ?>/release-compatibility">Compatibility matrix</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/pricing#calculator">Branch calculator</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/pricing#faq">Pricing FAQ</a></li>
+          <li><a href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a></li>
         </ul>
       </div>
     </div>

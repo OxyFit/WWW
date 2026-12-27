@@ -8,12 +8,12 @@ This page records the verified release history and compatibility matrix. Only re
 
 | Ecosystem release | Release date | Core | Public website | Docs | Legal site | Legal policy set |
 | --- | --- | --- | --- | --- | --- | --- |
-| `2026.12.27` (current) | 2026-12-27 | 2.1.0 | 2.1.0 | 2.1.0 | 1.1.0 | 1.0 (independent) |
+| `2026.12.27` (current) | 2026-12-27 | 2.1.0 | 2.1.0 | 2.1.0 | 2.1.0 | 1.0 (independent) |
 | `2026.12.25` | 2026-12-25 | 2.0.0 | 2.0.0 | 2.0.0 | 1.0.0 | 1.0 (independent) |
 
 ### What belongs together
 
-- **Ecosystem release `2026.12.27`** — deploy Core `2.1.0`, Public Website `2.1.0`, Docs `2.1.0` and Legal Site `1.1.0`. The Legal policy set remains version `1.0` because policy versions are independent from website software versions.
+- **Ecosystem release `2026.12.27`** — deploy Core `2.1.0`, Public Website `2.1.0`, Docs `2.1.0` and Legal Site `2.1.0`. All four software versions are aligned; the Legal policy set remains version `1.0` because policy versions are independent from website software versions.
 - **Ecosystem release `2026.12.25`** — previous verified release: Core `2.0.0`, Public Website `2.0.0`, Docs `2.0.0`, Legal Site `1.0.0` and Legal policy set `1.0`.
 - Each project updates independently; a fix to one project does not force a version bump in the other three. When two projects change together, they share a new ecosystem release identifier documented in this matrix.
 
@@ -29,9 +29,9 @@ This page records the verified release history and compatibility matrix. Only re
 ### Ecosystem `2026.12.27` — 2026-12-27
 
 - **Core 2.1.0** — restored historical public pricing (₹1,799 monthly base; 3-month ₹5,099; 6-month ₹9,699; Yearly ₹17,990), backend-validated branch calculator with configurable branch packages and the 3-branch 10% discount tier, authorised pricing management with version history and audit logging, and immutable subscription pricing snapshots.
-- **Public Website 2.1.0** — historical pricing presentation restored, branch calculator and Enterprise enquiry state added, header navigation limited to Contact, About and Bug Tracker, obsolete routes removed, footer rebuilt with approximately 40% larger logo, Documentation link, accurate CONZEX copyright/CIN and legal links in the footer legal section. Mobile app store badges removed from the footer.
-- **Docs 2.1.0** — new version history and compatibility topic, Public-matched header/footer and typography, corrected home call-to-action link and button components. Search, breadcrumbs, on-page contents, prev/next navigation and image lightbox remain available.
-- **Legal Site 1.1.0 (policy set 1.0)** — Public-matched header/footer, all legal policy links removed from the main header, policy navigation retained in the sidebar and Terms/Privacy/Cookies kept only in the footer legal section, duplicate ownership blocks removed and exact copyright/CIN moved to the footer. All separate policy URLs and print support remain active. Policies remain **Draft for legal review**.
+- **Public Website 2.1.0** — historical pricing presentation restored, branch calculator and Enterprise enquiry state added, Product/Services mega menus and Pricing/About/FAQ/Contact/Bug Tracker header links restored without any Company grouping, and Product, Features, Services, Demo and FAQ pages restored with `/solutions` redirected to `/services`. Footer rebuilt with approximately 40% larger logo, Documentation link, accurate CONZEX copyright/CIN and legal links in the footer legal section. Mobile app store badges removed from the footer.
+- **Docs 2.1.0** — new version history and compatibility topic, Public-matched header/footer and typography, corrected home call-to-action link and button components, and all four project software versions documented at `2.1.0`. Search, breadcrumbs, on-page contents, prev/next navigation and image lightbox remain available.
+- **Legal Site 2.1.0 (policy set 1.0)** — software version aligned with Core, Public and Docs; Public-matched header/footer, all legal policy links removed from the main header, policy navigation retained in the sidebar and Terms/Privacy/Cookies kept only in the footer legal section, duplicate ownership blocks removed and exact copyright/CIN moved to the footer. All separate policy URLs and print support remain active. Policies remain **Draft for legal review**.
 
 ### Ecosystem `2026.12.25` — 2026-12-25
 
@@ -46,7 +46,7 @@ This page records the verified release history and compatibility matrix. Only re
 - Platform pricing configuration is normalised with branch packages, pricing managers, fixed cycle prices, labels and version history defaults. Existing saved pricing configuration is preserved where present.
 - The branch additional-branch rate is not invented during upgrade. An authorised administrator or configured pricing manager must set the approved per-branch rate in **System → Platform Pricing** before multi-branch quotes can be calculated; single-branch base plans work immediately.
 - Previously issued subscription snapshots keep their stored pricing version and amounts after later pricing configuration changes.
-- Obsolete Public routes removed in `2.1.0` (`/product`, `/features`, `/solutions`, `/company`, `/faq`, `/support`, `/demo`, `/services`, `/privacy`, `/terms`, `/cookie`) now return 404. Update bookmarks to Pricing, About, Contact, Bug Tracker or the Docs/Legal domains.
+- Public routes restored in `2.1.0`: `/product`, `/features`, `/services`, `/demo` and `/faq`, alongside Home, Pricing, About, Contact and Bug Tracker. The legacy `/solutions` URL now 301 redirects to `/services`. Duplicate legal pages (`/privacy`, `/terms`, `/cookie`) and unused `/company` and `/support` routes remain removed; legal policies are served from `legal.oxyfit.org`.
 
 ## Compatibility and hosting requirements
 
