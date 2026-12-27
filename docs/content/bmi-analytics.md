@@ -1,44 +1,56 @@
-## Monthly BMI analytics
+## Lifetime BMI & body-composition analytics
 
-BMI tracking records height, weight, calculated BMI, measurement date, optional waist/body-fat measurements, notes and the recording trainer. Measurements are stored per member per date, and repeat entries for the same member and date update the existing record rather than creating duplicates.
+BMI Analytics stores a permanent, chronological measurement history per member instead of a single latest value. Each measurement can record height, weight, calculated BMI, waist, hip, waist-to-hip ratio (WHR), body fat, lean mass, muscle mass, body water, bone mass, resting heart rate, blood pressure (authorised staff only), configurable extra measurements, measurement date/time, display units, notes, recorded-by, assigned trainer, source and device/method.
 
-## Formula and precision
+## Recording measurements
 
-BMI is calculated server-side using the standard formula:
+- Measurements are added from the **BMI Analytics** module by authorised staff/trainers, or by members when tenant policy allows self-recording.
+- Repeat entries for the same member and same date update that day's record (history/audit is retained) instead of creating duplicates, while different dates remain separate lifetime records.
+- Members can edit/delete only their own records and only when policy permits; staff actions remain scoped to their organisation and branch.
+- Blood pressure entered by staff is hidden from member responses when the tenant policy hides it, and fields unavailable to the caller are never returned by the API.
+
+## Formulas, units and precision
+
+All figures are calculated and normalised on the server; missing inputs are never guessed or invented. Supported conversions and formulas include:
 
 ```
-BMI = Weight (kg) / Height (m)²
+BMI = weight (kg) / height (m)²
+WHR = waist (cm) / hip (cm)
+Lean body mass (when body fat % and weight are supplied) = weight × (1 − body fat % / 100)
 ```
 
-Height and weight are normalised to metric (cm/kg) for storage and calculation with consistent rounding. Metric and imperial inputs are supported:
+- Height inputs: cm, m, inches or feet/inches.
+- Weight inputs: kg or pounds.
+- Values are validated for numeric range and precision before storage; derived values such as BMI, WHR and lean mass are stored/derived consistently and labelled as derived where applicable.
+- Sources are restricted to `manual`, `trainer`, `member`, `device`, `clinic` and `import`, with a free-text device/method such as a scale or analyser model.
 
-- height: cm, m, inches or feet/inches
-- weight: kg or pounds
-
-## Categories and screening caveat
+## Categories, age interpretation and limitations
 
 Adult BMI values are grouped into recognised screening categories (underweight, healthy range, overweight, obesity classes). Every classification carries a clear caveat that BMI is a screening indicator only and is not a medical diagnosis.
 
-For children and adolescents (under 18 on the measurement date), adult cut-offs are not used. The result is labelled as needing age-specific assessment and directs the user to BMI-for-age percentile review with a clinician or trainer.
+For children and adolescents (under 18 on the measurement date), adult cut-offs are not used. The result is labelled for paediatric/age-specific review using BMI-for-age percentiles with a clinician or trainer.
 
-## History, charts and summaries
+Because BMI does not distinguish muscle from fat or capture fat distribution, the workspace also shows body-composition and waist/hip trends, reference guidance and limitations so figures are interpreted alongside clinical context.
+
+## Charts, comparisons, goals and history
 
 The BMI workspace provides:
 
-- chronological monthly history and a table of all measurements
-- interactive BMI and weight-trend charts rendered from stored records
-- date-range filters and per-member selection
-- current vs previous comparison with BMI and weight deltas
-- summary cards and classification labels
+- lifetime measurement history table with date/time, source, device, recorder and notes
+- dynamic graphs for BMI, weight, body fat, lean/muscle mass, body water, bone mass and waist/hip trends
+- monthly, quarterly and yearly comparisons and period-over-period deltas
+- member goals (target BMI/weight/waist or body-fat goals) with status and cancellation history
+- immutable record audit timeline showing who changed what and why
+- CSV export (member self-download and authorised staff export) and a printable history view
+- date-range, member and branch filters with clear empty states
 
-## Units, preferences and export
+## Tenant policy and privacy
 
-Users can save BMI display preferences per account (metric or imperial, locale and date format). Authorised users can export BMI history to CSV, and export/download actions are audit logged.
+Managers control per-tenant BMI settings:
 
-## Privacy and access control
+- allow members to record their own measurements
+- allow members to edit/delete their own records
+- show trainer comments to members
+- show staff-recorded blood pressure to members
 
-- Members can view and record only their own BMI measurements.
-- Trainers can access a member's BMI data only when they have an active assignment with that member (or an explicit permission), within their organisation.
-- Managers and administrators are scoped by organisation and branch.
-- Cross-tenant and cross-branch access is rejected server-side.
-- BMI actions are written to the audit log.
+Only managers can change these settings; member attempts return `403`. Members can view only their own measurements, goals, comments and audit history. Trainers can access a member's BMI data only when assigned or explicitly permitted. Managers and administrators are scoped by organisation and branch, and cross-tenant/cross-branch access is rejected server-side. Print/export and policy changes are audit logged.

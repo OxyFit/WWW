@@ -1,6 +1,6 @@
 ## Website main banner
 
-ROOT can publish an announcement banner near the top of public website pages under **Branding → Website banner & gallery**.
+Authorised platform administration can publish an announcement banner near the top of public website pages under **Branding → Website banner & gallery**.
 
 - Enable or disable the banner at any time.
 - Upload an image or provide an external image URL.

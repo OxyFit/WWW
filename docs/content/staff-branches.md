@@ -19,4 +19,4 @@ Click a row to edit, disable, reset the password or retire an account. The defau
 
 ## Security boundaries
 
-Admin accounts cannot modify or reset the platform owner account or equivalent higher-privileged accounts. Server checks enforce this boundary.
+Admin accounts cannot modify or reset platform administration accounts or other higher-privileged accounts. Server checks enforce this boundary.

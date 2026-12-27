@@ -17,8 +17,8 @@ oxyPublicHeader(['file' => 'support', 'active' => 'company', 'suffix' => 'Contac
 <?php oxyPublicContactInfo(); ?>
         <div class="info-card" style="margin-top:16px">
           <h3 style="font-size:1rem">Already a customer?</h3>
-          <p style="margin-top:6px;color:var(--muted);font-size:0.92rem">Log in and open <strong>Support Tickets</strong> to track a request with your team, or choose <em>Technical support</em> in this form.</p>
-          <a href="<?= OXY_DEMO_URL ?>" class="btn btn-ghost btn-sm" style="margin-top:14px">Customer log in</a>
+          <p style="margin-top:6px;color:var(--muted);font-size:0.92rem">Open <strong>Support Tickets</strong> inside your workspace to track a request with your team, or choose <em>Technical support</em> in this form.</p>
+          <a href="<?= OXY_DEMO_URL ?>" target="_blank" rel="noopener" class="btn btn-demo btn-sm" style="margin-top:14px">Live Demo</a>
         </div>
       </div>
 <?php oxyPublicContactForm('general', 'Send us a message', 'Every message reaches our team at ' . oxyPublicContactEmail() . '.'); ?>

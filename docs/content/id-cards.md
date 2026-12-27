@@ -17,4 +17,4 @@ If a card is reported lost, deactivate or update the member record so the public
 
 ## ID formats
 
-Organisation-specific ID prefixes are generated from your organisation initials during setup. Platform-level ID format policy belongs to the platform owner.
+Organisation-specific ID prefixes are generated from your organisation initials during setup. Platform-level ID format policy belongs to platform administration.

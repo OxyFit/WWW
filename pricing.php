@@ -41,6 +41,12 @@ $pricingJson = $initialPricing ? json_encode($initialPricing, JSON_UNESCAPED_UNI
 
         <form data-pricing-form novalidate>
           <div class="form-grid">
+            <div class="field full" data-pricing-plan-wrap hidden>
+              <label for="p-plan">Subscription plan</label>
+              <select id="p-plan" name="planId" class="select"></select>
+              <small class="field-hint" data-pricing-plan-hint></small>
+              <span class="field-error"></span>
+            </div>
             <div class="field full">
               <label for="p-branches">Number of branches <span class="req">*</span></label>
               <input id="p-branches" name="branches" type="number" min="1" max="500" step="1" value="1" class="input" inputmode="numeric" required>
@@ -50,6 +56,15 @@ $pricingJson = $initialPricing ? json_encode($initialPricing, JSON_UNESCAPED_UNI
             <div class="field full" data-pricing-cycle-wrap hidden>
               <label for="p-cycle">Billing frequency</label>
               <select id="p-cycle" name="billingCycle" class="select"></select>
+              <span class="field-error"></span>
+            </div>
+            <div class="field full" data-pricing-addons-wrap hidden>
+              <div class="field-label">Optional add-ons</div>
+              <div data-pricing-addon-list class="space-y-2"></div>
+            </div>
+            <div class="field full">
+              <label for="p-discount">Discount code (optional)</label>
+              <input id="p-discount" name="discountCode" type="text" class="input" maxlength="40" autocomplete="off" placeholder="Enter a configured promotion code">
               <span class="field-error"></span>
             </div>
             <div class="field full">

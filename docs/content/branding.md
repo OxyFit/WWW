@@ -4,7 +4,7 @@ OxyFit ships with its own name, logo, icon and colour. These defaults are used o
 
 ## Tenant branding
 
-Admins and ROOT can configure organisation branding under **Branding**:
+Organisation admins can configure organisation branding under **Branding**:
 
 - application title and subtitle
 - logo, favicon/app icon and login background
@@ -20,4 +20,9 @@ Page cards follow a consistent header and footer layout with save actions. Savin
 
 ## Platform vs tenant
 
-Core platform branding and policy are managed by ROOT. Tenant admins manage their own organisation branding within allowed fields.
+Core platform branding and policy are managed privately by authorised platform administration. Tenant admins manage their own organisation branding within allowed fields.
+
+
+## White-label mobile configuration
+
+Tenant branding also feeds the central mobile configuration payload (`/api/public/mobile-config` → `config.whiteLabel`), supplying app name, subtitle, icon/logo/splash assets, colours, typography, deep-link settings, legal links and store readiness for native apps built against the shared backend. Branding is resolved from the validated tenant host and never from request parameters. See **White-label mobile readiness** for details.

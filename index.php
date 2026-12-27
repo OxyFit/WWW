@@ -26,7 +26,9 @@ $highlight = array_slice($features, 0, 6);
       <div class="hero-visual">
         <div class="browser">
           <div class="browser-bar"><i></i><i></i><i></i></div>
-          <img src="assets/img/screenshots/tenant-admin-dashboard.jpg" alt="OxyFit administration overview showing members, staff, income, expenses, dues and attendance" width="1440" height="1024" fetchpriority="high">
+          <a class="hero-shot" href="assets/img/screenshots/tenant-admin-dashboard.jpg" data-lightbox data-lightbox-title="Administration dashboard overview" data-lightbox-caption="Organisation-wide view of members, staff, income, expenses, dues and attendance." aria-label="Open administration dashboard overview screenshot in full-screen viewer">
+            <img src="assets/img/screenshots/tenant-admin-dashboard.jpg" alt="OxyFit administration overview with membership, staffing, revenue and attendance cards" width="1440" height="1024" fetchpriority="high">
+          </a>
         </div>
         <div class="float-card float-a"><span class="material-symbols-outlined">verified</span><div><strong>Payment approved</strong><small>Receipt sent on WhatsApp</small></div></div>
         <div class="float-card float-b"><span class="material-symbols-outlined">qr_code_scanner</span><div><strong>Checked in</strong><small>QR scan at the front desk</small></div></div>
@@ -100,37 +102,37 @@ $highlight = array_slice($features, 0, 6);
       </div>
       <div class="shot-grid shot-grid-3">
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/tenant-admin-dashboard.jpg" target="_blank" rel="noopener">
+          <a class="shot-frame" href="assets/img/screenshots/tenant-admin-dashboard.jpg" data-lightbox data-lightbox-title="Tenant administration" data-lightbox-caption="Members, staff, revenue, expenses, dues and attendance at a glance." aria-label="Open Tenant administration screenshot in full-screen viewer">
             <img src="assets/img/screenshots/tenant-admin-dashboard.jpg" alt="OxyFit tenant administration dashboard with member, staff, income, expense, dues and attendance cards" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
           <figcaption><strong>Tenant administration</strong><span>Members, staff, revenue, expenses, dues and attendance at a glance.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/crm-enquiries.jpg" target="_blank" rel="noopener">
+          <a class="shot-frame" href="assets/img/screenshots/crm-enquiries.jpg" data-lightbox data-lightbox-title="Enquiries &amp; CRM" data-lightbox-caption="Track leads from first contact to admission with stage counts and follow-ups." aria-label="Open Enquiries &amp; CRM screenshot in full-screen viewer">
             <img src="assets/img/screenshots/crm-enquiries.jpg" alt="OxyFit enquiries and CRM pipeline with lead stages, follow-up dates and owners" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
           <figcaption><strong>Enquiries &amp; CRM</strong><span>Track leads from first contact to admission with stage counts and follow-ups.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/attendance.jpg" target="_blank" rel="noopener">
+          <a class="shot-frame" href="assets/img/screenshots/attendance.jpg" data-lightbox data-lightbox-title="Attendance" data-lightbox-caption="Daily check-ins by branch with present, excused and absent states." aria-label="Open Attendance screenshot in full-screen viewer">
             <img src="assets/img/screenshots/attendance.jpg" alt="OxyFit daily attendance screen showing member check-ins, branch filters and present, excused and absent counts" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
           <figcaption><strong>Attendance</strong><span>Daily check-ins by branch with present, excused and absent states.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/payments-financials.jpg" target="_blank" rel="noopener">
+          <a class="shot-frame" href="assets/img/screenshots/payments-financials.jpg" data-lightbox data-lightbox-title="Payments &amp; finance" data-lightbox-caption="Collections, expenses, dues and receipts in one ledger." aria-label="Open Payments &amp; finance screenshot in full-screen viewer">
             <img src="assets/img/screenshots/payments-financials.jpg" alt="OxyFit finance dashboard with collected payments, expenses, outstanding dues and six-month trend chart" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
           <figcaption><strong>Payments &amp; finance</strong><span>Collections, expenses, dues and receipts in one ledger.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/personal-training.jpg" target="_blank" rel="noopener">
+          <a class="shot-frame" href="assets/img/screenshots/personal-training.jpg" data-lightbox data-lightbox-title="Personal training" data-lightbox-caption="Assign members to trainers, manage plans, sessions and workload." aria-label="Open Personal training screenshot in full-screen viewer">
             <img src="assets/img/screenshots/personal-training.jpg" alt="OxyFit personal training assignments showing members, trainers, training types, dates and status" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
           <figcaption><strong>Personal training</strong><span>Assign members to trainers, manage plans, sessions and workload.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/bmi-analytics.jpg" target="_blank" rel="noopener">
+          <a class="shot-frame" href="assets/img/screenshots/bmi-analytics.jpg" data-lightbox data-lightbox-title="Monthly BMI analytics" data-lightbox-caption="Server-calculated BMI history, trend charts and screening categories." aria-label="Open Monthly BMI analytics screenshot in full-screen viewer">
             <img src="assets/img/screenshots/bmi-analytics.jpg" alt="OxyFit monthly BMI analytics with measurement entry, summary cards, trend charts and history table" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
           <figcaption><strong>Monthly BMI analytics</strong><span>Server-calculated BMI history, trend charts and screening categories.</span></figcaption>

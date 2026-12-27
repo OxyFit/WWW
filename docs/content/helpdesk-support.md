@@ -8,7 +8,7 @@ Every signed-in user — members, trainers, staff, branch managers, tenant admin
 - **Staff and trainers** create tickets for their own organisation and can follow tickets they raise or are assigned to.
 - **Tenant administrators and branch managers** manage tickets within their organisation and branch scope.
 - **Global managers** can manage tickets across tenants only with the appropriate management permission.
-- **Platform owner** has full cross-tenant helpdesk management.
+- **Platform administration** has full cross-tenant helpdesk management (customer-facing access is via authorised management roles and support permissions).
 
 API routes enforce organisation and branch isolation on every ticket, comment, attachment and event lookup. A ticket ID from another tenant is rejected.
 

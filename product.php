@@ -41,12 +41,12 @@ $shotGroups = [
         'title' => 'Controls for owners and administrators',
         'intro' => 'Role-based permissions, dynamic forms, security policy and platform pricing are configured from the app and enforced on the server.',
         'shots' => [
-            ['root-dashboard', 'Platform administration', 'Organisation-wide health, revenue, expenses, attendance and support.'],
+            ['platform-admin-dashboard', 'Platform administration', 'Organisation-wide health, revenue, expenses, attendance and support.'],
             ['rbac-permissions', 'Roles & permissions', 'Granular role grants with inherited limits and clear permission groups.'],
             ['form-builder', 'Dynamic form builder', 'Drag-and-drop fields, conditional logic, preview, publishing and submissions.'],
             ['public-dynamic-form', 'Published public form', 'Mobile-friendly public forms with unique URLs, security checks and deduplication.'],
-            ['root-pricing', 'Platform pricing', 'Configure base subscription, branch add-on rates, taxes and checkout availability.'],
-            ['root-security', 'Security policy', 'Password rules, lockouts, MFA and step-up confirmation controls.'],
+            ['platform-pricing', 'Subscription pricing', 'Configure plans, billing frequency, branch add-ons, taxes and checkout availability.'],
+            ['platform-security', 'Security policy', 'Password rules, lockouts, MFA and step-up confirmation controls.'],
         ],
     ],
 ];
@@ -120,7 +120,7 @@ $mobileShots = [
         <div class="shot-grid shot-grid-2">
 <?php foreach ($group['shots'] as [$slug, $label, $caption]): ?>
           <figure class="shot-card">
-            <a class="shot-frame" href="assets/img/screenshots/<?= oxyE($slug) ?>.jpg" target="_blank" rel="noopener">
+            <a class="shot-frame" href="assets/img/screenshots/<?= oxyE($slug) ?>.jpg" data-lightbox data-lightbox-title="<?= oxyE($label) ?>" data-lightbox-caption="<?= oxyE($caption) ?>" aria-label="Open <?= oxyE($label) ?> screenshot in full-screen viewer">
               <img src="assets/img/screenshots/<?= oxyE($slug) ?>.jpg" alt="<?= oxyE($label . ' — ' . $caption) ?>" width="1440" height="1024" loading="lazy" decoding="async">
             </a>
             <figcaption><strong><?= oxyE($label) ?></strong><span><?= oxyE($caption) ?></span></figcaption>
@@ -138,7 +138,7 @@ $mobileShots = [
         <div class="shot-mobile-grid">
 <?php foreach ($mobileShots as [$slug, $label, $caption]): ?>
           <figure class="shot-card shot-card-mobile">
-            <a class="shot-frame" href="assets/img/screenshots/<?= oxyE($slug) ?>.jpg" target="_blank" rel="noopener">
+            <a class="shot-frame" href="assets/img/screenshots/<?= oxyE($slug) ?>.jpg" data-lightbox data-lightbox-title="<?= oxyE($label) ?>" data-lightbox-caption="<?= oxyE($caption) ?>" aria-label="Open <?= oxyE($label) ?> screenshot in full-screen viewer">
               <img src="assets/img/screenshots/<?= oxyE($slug) ?>.jpg" alt="<?= oxyE($label . ' — ' . $caption) ?>" width="780" height="1688" loading="lazy" decoding="async">
             </a>
             <figcaption><strong><?= oxyE($label) ?></strong><span><?= oxyE($caption) ?></span></figcaption>

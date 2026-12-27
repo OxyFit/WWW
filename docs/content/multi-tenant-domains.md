@@ -28,7 +28,7 @@ Every domain and URL is defined once in `public/_domains.php`:
 - `oxyfitPublicUrl()`, `oxyfitDocsUrl()`, `oxyfitTenantUrl()` — URL builders for the public site, docs and tenant subdomains.
 - `oxyfitDomainDefineConstants()` — publishes `OXYFIT_PUBLIC_URL`, `OXYFIT_DOCS_URL`, `OXYFIT_SAAS_URL`, `OXYFIT_API_URL`, `OXYFIT_LOGIN_URL`, `OXYFIT_DEMO_URL`, `OXYFIT_TENANT_PATTERN`, `OXYFIT_MOBILE_CONFIG_URL`, `OXYFIT_PRODUCT_EMAIL` and related constants.
 
-Host resolution lives in `includes/functions.php`:
+Host resolution lives in `includes/functions.php` and is enforced before authentication, session loading, API routing, file access and white-label configuration:
 
 - `oxyfitNormalizeRequestHost()` — normalises case, port and trailing dot.
 - `oxyfitPlatformDomainList()` — lists configured platform domains.
@@ -36,7 +36,7 @@ Host resolution lives in `includes/functions.php`:
 - `oxyfitEnforceHostPolicy()` — enforces canonical HTTPS, legacy redirects and strict entry separation.
 - `resolveInstitutionIdByHost()` — maps the host to an organisation for auth, branding and public flows.
 
-The API router, main app shell, public site, docs renderer, admission form and belt exam form all enforce host policy before serving content.
+The API router, main app shell, public site, docs renderer, admission form, belt exam form and published dynamic form page all enforce host policy before serving content. Tenant identity for sessions, branding and `/api/public/mobile-config` white-label payloads is derived only from the validated host context or the authenticated user's organisation — never from `?tenant=`, `?institution=` or arbitrary headers. This prevents host-header injection, cross-tenant access, session switching/leakage, file cross-access and push/device leakage.
 
 ## Environment configuration
 
@@ -51,10 +51,10 @@ OXYFIT_API_URL=https://oxyfit.app/api
 OXYFIT_DEMO_URL=https://demo.oxyfit.app
 OXYFIT_MOBILE_CONFIG_URL=https://oxyfit.app/api/public/mobile-config
 OXYFIT_PLATFORM_BASE_DOMAIN=oxyfit.app
+OXYFIT_ENQUIRY_EMAIL=enquiry@oxyfit.org
 OXYFIT_PUBLIC_EMAIL=enquiry@oxyfit.org
-OXYFIT_SUPPORT_EMAIL=support@oxyfit.org
-OXYFIT_NOTIFY_EMAIL=notify@oxyfit.org
-OXYFIT_NOREPLY_EMAIL=noreply@oxyfit.org
+# Internal notification/support sender addresses are configured privately by platform administration
+# and are never published on the public website or docs.
 OXYFIT_PUBLIC_PHONE=+91 80070 60308
 
 # Optional deployment overrides
@@ -64,7 +64,7 @@ OXYFIT_APEX_REDIRECT_TO_PUBLIC=0
 OXYFIT_ALLOW_UNKNOWN_HOSTS=1
 ```
 
-Deploy `public/` to the public website document root, `public/docs/` to the documentation host root, and the core app to the SaaS host. The bundled `.htaccess` files provide extension-free routes, canonical redirects and security headers on Apache/LiteSpeed. On Nginx, add equivalent try-files rules and pass the original `Host` header to PHP.
+Deploy `public/` to the public website web folder, `public/docs/` to the documentation host folder, and the core app to the SaaS host. The bundled `.htaccess` files provide extension-free routes, canonical redirects and security headers on Apache/LiteSpeed. On Nginx, add equivalent try-files rules and pass the original `Host` header to PHP.
 
 ## Sessions, branding and auth
 
@@ -72,6 +72,8 @@ Deploy `public/` to the public website document root, `public/docs/` to the docu
 - Tenant branding is applied only when configured and valid; missing logos or colours fall back to the central OxyFit defaults.
 - Mobile apps must use the SaaS API base URL and resolve the tenant from the selected tenant subdomain or validated host; never hardcode a single customer tenant.
 - Wildcard DNS (`*.oxyfit.app`) plus a valid TLS certificate is recommended for subdomain deployments. Custom domains need their own certificate and a mapping to the correct organisation.
+- Configured subdomains such as `cus1.oxyfit.app`, `abc.oxyfit.app` and `demo.oxyfit.app` resolve to their mapped organisations server-side; demo and tenant hosts never redirect to the public website.
+- Mobile apps fetch tenant branding/environment from `/api/public/mobile-config` for the resolved host. See **White-label mobile readiness** and **API & native app readiness**.
 
 > [!WARNING]
 > Request parameters such as `?institution=...` are never trusted on their own. Tenant selection always requires the host to be configured and allowed. Do not enable `OXYFIT_ALLOW_UNKNOWN_HOSTS` in production.

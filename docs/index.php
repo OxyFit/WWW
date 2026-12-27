@@ -168,8 +168,6 @@ if ($docsInApp && is_file($appRoot . '/config/installed.lock') && is_file($appRo
 }
 $contactPhoneE164 = '+' . preg_replace('/\D+/', '', $contactPhone);
 $enquiryEmail = $domain['enquiryEmail'] ?? $contactEmail;
-$supportEmail = $domain['supportEmail'] ?? $contactEmail;
-$notifyEmail = $domain['notifyEmail'] ?? $contactEmail;
 $appTitle = $brand['appTitle'] ?: 'OxyFit';
 $brandColor = preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$brand['primaryColor']) ? $brand['primaryColor'] : '#DA092D';
 /** Resolve branding asset paths for docs (public docs assets, app-root uploads, or external URLs). */
@@ -369,11 +367,26 @@ if ($notFound) {
     }
 }
 
-$docsVersion = '2.0.0';
+$releaseVersions = is_array($manifest['versions'] ?? null) ? $manifest['versions'] : [];
+$manifestCurrentVersion = (string)($manifest['currentVersion'] ?? '');
+$docsVersion = $manifestCurrentVersion !== '' ? $manifestCurrentVersion : '2.0.0';
 $versionFile = $appRoot . '/version.txt';
 if (is_file($versionFile)) {
     $vf = trim((string)@file_get_contents($versionFile));
     if ($vf !== '' && preg_match('/^[0-9]+(?:\.[0-9]+){1,3}$/', $vf)) $docsVersion = $vf;
+}
+// Version selection is validated server-side against the published manifest.
+// Only versions actually shipped are listed; no fabricated releases or dates.
+$selectedVersion = trim((string)($_GET['version'] ?? ''));
+$knownVersions = array_values(array_filter(array_map(static fn($v) => is_array($v) ? (string)($v['version'] ?? '') : '', $releaseVersions)));
+if ($selectedVersion !== '' && !in_array($selectedVersion, $knownVersions, true)) {
+    $selectedVersion = $docsVersion;
+}
+if ($selectedVersion === '') $selectedVersion = $docsVersion;
+if ($selectedVersion !== $docsVersion) {
+    // If the selected version matches a published historical snapshot, it would be
+    // loaded here. Until snapshots exist, always serve the current published content.
+    $selectedVersion = $docsVersion;
 }
 // Build an on-page table of contents from rendered h2/h3 headings.
 $docsToc = [];
@@ -456,8 +469,8 @@ if ($topic) {
       <div class="docs-header-actions">
         <a class="docs-header-link" href="<?= oxyDocsE($siteUrl) ?>">Product website</a>
         <a class="docs-header-link" href="<?= oxyDocsE($siteUrl) ?>/support">Support</a>
-        <span class="docs-version-badge" title="Documentation version">v<?= oxyDocsE($docsVersion) ?></span>
-        <a class="docs-btn" href="<?= oxyDocsE($loginUrl) ?>">Log in</a>
+        <span class="docs-version-badge" title="Current documentation version">Current · v<?= oxyDocsE($docsVersion) ?></span>
+        <a class="docs-btn docs-demo-btn" href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a>
       </div>
     </div>
   </header>
@@ -485,8 +498,7 @@ if ($topic) {
       </nav>
       <div class="docs-sidebar-foot">
         <a href="mailto:<?= oxyDocsE($enquiryEmail) ?>"><span class="material-symbols-outlined">mail</span><?= oxyDocsE($enquiryEmail) ?> · Enquiries</a>
-        <a href="mailto:<?= oxyDocsE($supportEmail) ?>"><span class="material-symbols-outlined">support_agent</span><?= oxyDocsE($supportEmail) ?> · Support</a>
-        <a href="mailto:<?= oxyDocsE($notifyEmail) ?>"><span class="material-symbols-outlined">notifications</span><?= oxyDocsE($notifyEmail) ?> · Notifications</a>
+        <a href="mailto:<?= oxyDocsE($enquiryEmail) ?>"><span class="material-symbols-outlined">support_agent</span><?= oxyDocsE($enquiryEmail) ?> · Support</a>
         <a href="tel:<?= oxyDocsE($contactPhoneE164) ?>"><span class="material-symbols-outlined">call</span><?= oxyDocsE($contactPhone) ?></a>
       </div>
     </aside>
@@ -521,6 +533,66 @@ if ($topic) {
         </section>
 <?php endforeach; ?>
       </div>
+      <section class="docs-version-history" id="version-history" aria-labelledby="version-history-title">
+        <div class="docs-version-head">
+          <div>
+            <span class="docs-eyebrow"><span class="material-symbols-outlined">history</span> Release history</span>
+            <h2 id="version-history-title">Documentation versions</h2>
+            <p>Current published version: <strong>v<?= oxyDocsE($docsVersion) ?></strong>. Only released versions with verified dates are listed.</p>
+          </div>
+          <form class="docs-version-picker" method="get" action="<?= oxyDocsE($base) ?>/">
+            <label for="docs-version-select">Version</label>
+            <select id="docs-version-select" name="version" onchange="this.form.submit()"<?= count($releaseVersions) <= 1 ? ' aria-describedby="docs-version-note"' : '' ?>>
+<?php foreach ($releaseVersions as $rv): $rvVer = (string)($rv['version'] ?? ''); if ($rvVer === '') continue; ?>
+              <option value="<?= oxyDocsE($rvVer) ?>"<?= $rvVer === $docsVersion ? ' selected' : '' ?>><?= oxyDocsE($rvVer) ?><?= !empty($rv['status']) ? ' — ' . oxyDocsE((string)$rv['status']) : '' ?></option>
+<?php endforeach; ?>
+            </select>
+            <small id="docs-version-note"><?= count($releaseVersions) <= 1 ? 'Additional selectable versions appear here when published.' : 'Choose a published documentation version.' ?></small>
+          </form>
+        </div>
+<?php if (empty($releaseVersions)): ?>
+        <p class="docs-empty">No version history has been published yet.</p>
+<?php else: ?>
+        <div class="docs-table-wrap" role="region" aria-label="Version history" tabindex="0">
+          <table class="docs-version-table">
+            <thead>
+              <tr>
+                <th scope="col">Version</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Type</th>
+                <th scope="col">Summary</th>
+                <th scope="col">Features</th>
+                <th scope="col">Improvements</th>
+                <th scope="col">Fixes</th>
+                <th scope="col">Security</th>
+                <th scope="col">Breaking changes</th>
+                <th scope="col">Migrations</th>
+                <th scope="col">Compatibility</th>
+              </tr>
+            </thead>
+            <tbody>
+<?php foreach ($releaseVersions as $rv): if (!is_array($rv)) continue; $listCell = static function ($items): string { if (!is_array($items)) return oxyDocsE((string)$items); if (empty($items)) return '<span class="docs-muted">—</span>'; $out = '<ul>'; foreach ($items as $it) { $out .= '<li>' . oxyDocsE((string)$it) . '</li>'; } return $out . '</ul>'; }; ?>
+              <tr>
+                <th scope="row"><strong>v<?= oxyDocsE((string)($rv['version'] ?? '')) ?></strong></th>
+                <td><?= oxyDocsE((string)($rv['date'] ?? 'Not dated')) ?></td>
+                <td><span class="docs-status<?= strcasecmp((string)($rv['status'] ?? ''), 'current') === 0 ? ' is-current' : '' ?>"><?= oxyDocsE((string)($rv['status'] ?? '')) ?></span></td>
+                <td><?= oxyDocsE((string)($rv['type'] ?? '')) ?></td>
+                <td><?= oxyDocsE((string)($rv['summary'] ?? '')) ?></td>
+                <td><?= $listCell($rv['features'] ?? []) ?></td>
+                <td><?= $listCell($rv['improvements'] ?? []) ?></td>
+                <td><?= $listCell($rv['fixes'] ?? []) ?></td>
+                <td><?= $listCell($rv['security'] ?? []) ?></td>
+                <td><?= $listCell($rv['breakingChanges'] ?? []) ?></td>
+                <td><?= $listCell($rv['migrations'] ?? []) ?></td>
+                <td><?= oxyDocsE((string)($rv['compatibility'] ?? '')) ?></td>
+              </tr>
+<?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+<?php endif; ?>
+      </section>
       <section class="docs-home-cta">
         <div>
           <h2>Need a hand?</h2>
@@ -577,6 +649,7 @@ if ($topic) {
         <a href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a>
         <a href="<?= oxyDocsE($siteUrl) ?>/privacy">Privacy</a>
         <a href="<?= oxyDocsE($siteUrl) ?>/terms">Terms</a>
+        <a href="<?= oxyDocsE($base) ?>/#version-history">Version history</a>
       </nav>
     </div>
   </footer>

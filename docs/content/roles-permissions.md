@@ -12,7 +12,7 @@ OxyFit combines a **role** with per-role **permissions**. Menus, buttons and API
 | Viewer | Read-only dashboards and records |
 | Member | Member portal only |
 
-Platform owner (**ROOT**) settings — core branding, identity providers, payment gateway keys and platform security policy — are managed outside tenant Admin control.
+Platform administration settings — core branding, identity providers, payment gateway keys and platform security policy — are managed separately from tenant Admin control.
 
 ## Adjust permissions (RBAC Policy)
 

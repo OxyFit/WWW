@@ -19,7 +19,7 @@ OxyFit ships with a guided 10-step installation wizard that runs the first time 
 3. **Database Configuration** — choose SQLite or MySQL, enter connection details and run **Test Connection**.
 4. **Application Configuration** — application title, base URL, timezone and optional branding.
 5. **Organisation / Tenant Setup** — organisation name, code and business category.
-6. **ROOT / Administrator Account** — create the platform owner and default organisation administrator with your own passwords (no universal passwords).
+6. **Platform Administration / Administrator Account** — create the platform administration account and default organisation administrator with your own passwords (no universal passwords).
 7. **Module Selection** — choose which optional modules start enabled (for example admissions and belt exams).
 8. **Demo Data** *(optional)* — import a clearly marked demo dataset with five records per category. You can skip this and add or remove it later.
 9. **Review & Apply** — confirm settings and start installation.

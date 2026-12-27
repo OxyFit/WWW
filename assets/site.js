@@ -24,6 +24,97 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 
+  /* ---------- Accessible screenshot lightbox ---------- */
+  function initLightbox() {
+    var triggers = $$('[data-lightbox]');
+    if (!triggers.length) return;
+    var lastFocus = null;
+    var index = 0;
+    var overlay = document.createElement('div');
+    overlay.className = 'lightbox';
+    overlay.hidden = true;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'lightbox-title');
+    overlay.innerHTML = '<div class="lightbox-dialog" role="document">' +
+      '<div class="lightbox-head"><div><h2 class="lightbox-title" id="lightbox-title"></h2><p class="lightbox-caption"></p></div>' +
+      '<button type="button" class="lightbox-close" aria-label="Close image viewer"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div>' +
+      '<div class="lightbox-stage"><button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous screenshot"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>' +
+      '<img class="lightbox-img" src="" alt="">' +
+      '<button type="button" class="lightbox-nav lightbox-next" aria-label="Next screenshot"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button></div>' +
+      '<div class="lightbox-foot"><span class="lightbox-counter" aria-live="polite"></span><span>Use arrow keys to browse · Esc to close</span></div></div>';
+    document.body.appendChild(overlay);
+    var dialog = $('.lightbox-dialog', overlay);
+    var img = $('.lightbox-img', overlay);
+    var titleEl = $('.lightbox-title', overlay);
+    var capEl = $('.lightbox-caption', overlay);
+    var counter = $('.lightbox-counter', overlay);
+    var closeBtn = $('.lightbox-close', overlay);
+    var prevBtn = $('.lightbox-prev', overlay);
+    var nextBtn = $('.lightbox-next', overlay);
+
+    function itemFor(i) { return triggers[i]; }
+    function render(i) {
+      index = (i + triggers.length) % triggers.length;
+      var t = itemFor(index);
+      var image = $('img', t);
+      var full = t.getAttribute('href') || (image && image.getAttribute('src')) || '';
+      var title = t.getAttribute('data-lightbox-title') || (image && image.getAttribute('alt')) || 'Screenshot';
+      var caption = t.getAttribute('data-lightbox-caption') || '';
+      img.src = full;
+      img.alt = caption ? title + ' — ' + caption : title;
+      titleEl.textContent = title;
+      capEl.textContent = caption;
+      counter.textContent = (index + 1) + ' / ' + triggers.length;
+      var multiple = triggers.length > 1;
+      prevBtn.hidden = !multiple;
+      nextBtn.hidden = !multiple;
+    }
+    function focusable() { return $$('button:not([hidden]), [href], [tabindex]:not([tabindex="-1"])', dialog).filter(function (n) { return !n.disabled && n.offsetParent !== null; }); }
+    function open(i, trigger) {
+      lastFocus = trigger || document.activeElement;
+      render(i);
+      overlay.hidden = false;
+      document.body.classList.add('lightbox-open');
+      closeBtn.focus();
+    }
+    function close() {
+      overlay.hidden = true;
+      document.body.classList.remove('lightbox-open');
+      img.src = '';
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+    triggers.forEach(function (t, i) {
+      t.addEventListener('click', function (e) { e.preventDefault(); open(i, t); });
+    });
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', function () { render(index - 1); closeBtn.focus(); });
+    nextBtn.addEventListener('click', function () { render(index + 1); closeBtn.focus(); });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (overlay.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); render(index - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); render(index + 1); }
+      else if (e.key === 'Tab') {
+        var f = focusable();
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    var touchX = null, touchY = null;
+    overlay.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; } }, { passive: true });
+    overlay.addEventListener('touchend', function (e) {
+      if (touchX === null || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      var dy = e.changedTouches[0].clientY - touchY;
+      touchX = null; touchY = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) render(index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
   /* ---------- Header + mega menu ---------- */
   function initHeader() {
     var header = $('[data-header]');
@@ -553,9 +644,25 @@
     var statusEl = el('[data-pricing-status]');
     var breakdown = el('[data-pricing-breakdown]');
     var cycleWrap = el('[data-pricing-cycle-wrap]');
+    var planWrap = el('[data-pricing-plan-wrap]');
+    var planSelect = form ? form.elements.planId : null;
+    var planHint = el('[data-pricing-plan-hint]');
+    var addonWrap = el('[data-pricing-addons-wrap]');
+    var addonList = el('[data-pricing-addon-list]');
+    var discountInput = form ? form.elements.discountCode : null;
     var unconf = el('[data-pricing-unconfigured]');
     var checkoutLink = el('[data-pricing-checkout]');
     var enquiryLink = el('[data-pricing-enquiry]');
+    function selectedAddons() {
+      if (!addonList) return [];
+      var out = [];
+      addonList.querySelectorAll('[data-pricing-addon-id]').forEach(function (row) {
+        var qtyInput = row.querySelector('input[type="number"]');
+        var qty = qtyInput ? parseInt(qtyInput.value || '0', 10) : 0;
+        if (qty > 0) out.push({ id: row.getAttribute('data-pricing-addon-id'), quantity: qty });
+      });
+      return out;
+    }
 
     function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
     function setFieldError(name, msg) {
@@ -572,6 +679,7 @@
       state.pricing = p;
       var configured = !!(p && p.configured);
       var sym = (p && p.currencySymbol) || (p && p.currency) || '';
+      var plans = (p && Array.isArray(p.plans)) ? p.plans.filter(function (pl) { return pl && pl.active !== false && pl.configured !== false; }) : [];
       if (unconf) unconf.hidden = configured;
       if (calcBtn) calcBtn.disabled = !configured;
       if (cycleWrap) cycleWrap.hidden = !configured;
@@ -580,8 +688,12 @@
       var rateEl = el('[data-pricing-rate]');
       if (rateEl) {
         if (configured) {
+          var activePlan = plans.find(function (pl) { return planSelect && pl.id === planSelect.value; }) || plans[0] || null;
+          var shownBase = activePlan ? activePlan.basePrice : p.baseSubscription;
+          var shownRate = activePlan ? activePlan.additionalBranchPrice : p.branchAddOnRate;
+          var shownIncluded = activePlan ? Number(activePlan.includedBranches || 1) : 1;
           rateEl.hidden = false;
-          rateEl.textContent = money(sym, p.baseSubscription) + ' base per billing period · ' + money(sym, p.branchAddOnRate) + ' per additional branch' + (Number(p.taxRate) > 0 ? ' · ' + Number(p.taxRate) + '% ' + (p.taxLabel || 'tax') : '');
+          rateEl.textContent = money(sym, shownBase) + ' base per billing period · ' + shownIncluded + ' branch' + (shownIncluded === 1 ? '' : 'es') + ' included · ' + money(sym, shownRate) + ' per additional branch' + (Number(p.taxRate) > 0 ? ' · ' + Number(p.taxRate) + '% ' + (p.taxLabel || 'tax') : '');
         } else { rateEl.hidden = true; }
       }
       var incEl = el('[data-pricing-inclusions]');
@@ -624,6 +736,46 @@
           cycleSelect.append(o);
         });
       }
+      if (planWrap && planSelect) {
+        planWrap.hidden = !configured || plans.length === 0;
+        if (plans.length) {
+          var prevPlan = planSelect.value;
+          planSelect.replaceChildren();
+          plans.forEach(function (pl, idx) {
+            var o = document.createElement('option');
+            o.value = pl.id;
+            o.textContent = (pl.name || pl.id) + (Number(pl.trialDays) > 0 ? ' · ' + pl.trialDays + '-day trial' : '');
+            if ((prevPlan && prevPlan === pl.id) || (!prevPlan && idx === 0)) o.selected = true;
+            planSelect.append(o);
+          });
+        }
+      }
+      if (planHint) {
+        var curPlan = plans.find(function (pl) { return planSelect && pl.id === planSelect.value; }) || plans[0] || null;
+        planHint.textContent = curPlan && curPlan.summary ? curPlan.summary : 'Choose the plan that matches your organisation.';
+      }
+      var catalog = (p && Array.isArray(p.addonCatalog) && p.addonCatalog.length) ? p.addonCatalog.filter(function (ad) { return ad && ad.price !== null && ad.price !== undefined; }) : [];
+      if (addonWrap && addonList) {
+        addonWrap.hidden = !configured || catalog.length === 0;
+        addonList.replaceChildren();
+        catalog.forEach(function (ad) {
+          var row = document.createElement('div');
+          row.className = 'pricing-addon-row';
+          row.setAttribute('data-pricing-addon-id', ad.id);
+          var info = document.createElement('div');
+          var strong = document.createElement('strong'); strong.textContent = ad.label || ad.id;
+          var small = document.createElement('small'); small.style.display = 'block'; small.style.color = 'var(--muted)';
+          small.textContent = money(sym, ad.price) + ' per ' + (ad.unit === 'cycle' ? 'billing cycle' : 'month');
+          info.append(strong, small);
+          var qty = document.createElement('input');
+          qty.type = 'number'; qty.min = '0'; qty.max = '1000'; qty.step = '1'; qty.value = '0';
+          qty.className = 'input'; qty.style.maxWidth = '92px';
+          qty.setAttribute('aria-label', 'Quantity for ' + (ad.label || ad.id));
+          qty.addEventListener('change', function () { if (state.pricing && state.pricing.configured) calculate(true); });
+          row.append(info, qty);
+          addonList.append(row);
+        });
+      }
       if (checkoutLink) {
         checkoutLink.hidden = !(configured && p && p.checkoutEnabled);
         checkoutLink.setAttribute('aria-disabled', (configured && p && p.checkoutEnabled) ? 'false' : 'true');
@@ -652,7 +804,13 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: Object.assign({ 'Content-Type': 'application/json', Accept: 'application/json' }, CSRF ? { 'X-CSRF-Token': CSRF } : {}),
-        body: JSON.stringify({ branches: n, billingCycle: cycleSelect ? cycleSelect.value : '' })
+        body: JSON.stringify({
+          branches: n,
+          billingCycle: cycleSelect ? cycleSelect.value : '',
+          planId: planSelect ? planSelect.value : '',
+          addons: selectedAddons(),
+          discountCode: discountInput ? discountInput.value.trim() : ''
+        })
       })
         .then(function (r) {
           try { var h = r.headers.get('X-CSRF-Token'); if (h) CSRF = h; } catch (_) {}
@@ -688,17 +846,26 @@
         var v = document.createElement('span'); v.textContent = value;
         d.append(l, v); breakdown.append(d);
       }
+      if (q.planName) row('Selected plan', q.planName + (Number(q.trialDays) > 0 ? ' (' + q.trialDays + '-day trial available)' : ''));
       row('Base subscription (' + q.billingCycleLabel + ')', money(sym, q.baseSubscription));
       row('Included branches', String(q.includedBranches));
       row('Additional branches × add-on rate', q.additionalBranches + ' × ' + money(sym, q.branchAddOnRate) + ' = ' + money(sym, q.branchAddOns));
+      if (Array.isArray(q.addonLines) && q.addonLines.length) {
+        q.addonLines.forEach(function (line) {
+          row('Add-on: ' + line.label + ' × ' + line.quantity, money(sym, line.total));
+        });
+      }
       if (q.billingMonths > 1) row('Billing period', q.billingMonths + ' months');
-      if (Number(q.discountAmount) > 0) row('Cycle discount (' + q.discountPct + '%)', '−' + money(sym, q.discountAmount));
+      if (Number(q.cycleDiscountAmount) > 0) row('Cycle discount (' + q.discountPct + '%)', '−' + money(sym, q.cycleDiscountAmount));
+      if (q.discountCode && Number(q.promoDiscountAmount) > 0) row('Promotion ' + q.discountCode.code + ' (' + q.discountCode.label + ')', '−' + money(sym, q.promoDiscountAmount));
       row('Subtotal', money(sym, q.subtotal));
       row((q.taxLabel || 'Applicable taxes') + ' (' + Number(q.taxRate) + '%)', money(sym, q.taxAmount));
       row('Total payable', money(sym, q.total), 'total');
 
       var summary = 'Subscription quote: ' + q.branches + ' branch(es), ' + q.billingCycleLabel + ' billing. ' + q.formula + '. Total: ' + money(sym, q.total) + ' (base ' + money(sym, q.baseSubscription) + ', additional branches ' + q.additionalBranches + ' × ' + money(sym, q.branchAddOnRate) + ' = ' + money(sym, q.branchAddOns) + ', taxes ' + money(sym, q.taxAmount) + ').';
       var params = new URLSearchParams({ type: 'subscription', branches: String(q.branches), cycle: q.billingCycle });
+      if (q.planId && q.planId !== 'default') params.set('plan', q.planId);
+      if (q.discountCode && q.discountCode.code) params.set('promo', q.discountCode.code);
       var target = 'contact?' + params.toString() + '#contact-form';
       if (enquiryLink) enquiryLink.href = target;
       if (checkoutLink) {
@@ -735,9 +902,13 @@
       form.addEventListener('submit', function (e) { e.preventDefault(); calculate(false); });
       if (branchesInput) branchesInput.addEventListener('input', function () { setFieldError('branches', ''); });
       if (cycleSelect) cycleSelect.addEventListener('change', function () { if (state.pricing && state.pricing.configured) calculate(true); });
+      if (planSelect) planSelect.addEventListener('change', function () { if (state.pricing && state.pricing.configured) { renderPricing(state.pricing); } });
+      if (discountInput) discountInput.addEventListener('input', function () { setFieldError('discountCode', ''); });
       if (calcBtn) calcBtn.addEventListener('click', function () { calculate(false); });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPricing, { once: true });
   else bootPricing();
 })();
+
+document.addEventListener('DOMContentLoaded', initLightbox);

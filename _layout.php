@@ -107,10 +107,7 @@ if (!defined('OXY_PUBLIC_EMAIL')) {
     define('OXY_DEMO_URL', $oxyDomain['demoUrl']);
     define('OXY_ANDROID_APP_URL', $oxyDomain['androidAppUrl']);
     define('OXY_IOS_APP_URL', $oxyDomain['iosAppUrl']);
-    define('OXY_NOTIFY_EMAIL', $oxyDomain['notifyEmail']);
     define('OXY_ENQUIRY_EMAIL', $oxyDomain['enquiryEmail']);
-    define('OXY_SUPPORT_EMAIL', $oxyDomain['supportEmail']);
-    define('OXY_NOREPLY_EMAIL', $oxyDomain['noreplyEmail']);
 }
 
 /**
@@ -166,10 +163,9 @@ function oxyPublicEmail(string $purpose): string {
     $map = [
         'enquiry' => OXY_ENQUIRY_EMAIL,
         'sales' => OXY_ENQUIRY_EMAIL,
-        'support' => OXY_SUPPORT_EMAIL,
-        'helpdesk' => OXY_SUPPORT_EMAIL,
-        'notify' => OXY_NOTIFY_EMAIL,
-        'noreply' => OXY_NOREPLY_EMAIL,
+        'contact' => OXY_ENQUIRY_EMAIL,
+        'support' => OXY_ENQUIRY_EMAIL,
+        'helpdesk' => OXY_ENQUIRY_EMAIL,
     ];
     return $map[$purpose] ?? oxyPublicContactEmail();
 }
@@ -380,7 +376,7 @@ function oxyPublicMegaMenu(string $key, array $menu, string $activeKey): void {
 <?php
 }
 
-/** Main website banner configured by ROOT (stored centrally in config). */
+/** Main website banner configured by the platform operator (stored centrally in config). */
 function oxyPublicMainBanner(): void {
     $cfg = oxyPublicMainBannerConfig();
     $enabled = filter_var($cfg['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -550,8 +546,7 @@ function oxyPublicHeader(array $page): void {
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-ghost btn-sm" href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Log in</a>
-        <a class="btn btn-primary btn-sm" href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live demo</a>
+        <a class="btn btn-demo btn-sm" href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a>
         <button type="button" class="nav-toggle" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><span class="material-symbols-outlined">menu</span></button>
       </div>
     </div>
@@ -580,8 +575,7 @@ function oxyPublicHeader(array $page): void {
         </div>
       </details>
       <div class="m-actions">
-        <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-ghost">Log in</a>
-        <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-primary">Live demo</a>
+        <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-demo">Live Demo</a>
       </div>
     </div>
   </header>
@@ -724,9 +718,7 @@ function oxyPublicContactInfo(): void {
     $hostLabel = preg_replace('/^www\./i', '', (string)(parse_url(OXY_PUBLIC_URL, PHP_URL_HOST) ?: 'www.oxyfit.org'));
     ?>
           <aside class="info-card">
-            <div class="info-row"><span class="material-symbols-outlined">mail</span><div><strong>Enquiries &amp; demos</strong><a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a><small>Sales, subscriptions and demo requests</small></div></div>
-            <div class="info-row"><span class="material-symbols-outlined">support_agent</span><div><strong>Technical support</strong><a href="mailto:<?= oxyE(oxyPublicEmail('support')) ?>"><?= oxyE(oxyPublicEmail('support')) ?></a><small>Helpdesk and product troubleshooting</small></div></div>
-            <div class="info-row"><span class="material-symbols-outlined">notifications</span><div><strong>System notifications</strong><a href="mailto:<?= oxyE(oxyPublicEmail('notify')) ?>"><?= oxyE(oxyPublicEmail('notify')) ?></a><small>Automated alerts; replies are not monitored</small></div></div>
+            <div class="info-row"><span class="material-symbols-outlined">mail</span><div><strong>Enquiries, demos &amp; support</strong><a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a><small>Sales, subscriptions, demos and product support</small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">call</span><div><strong>Phone / WhatsApp</strong><a href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>"><?= oxyE(oxyPublicContactPhone()) ?></a><small>Mon – Sat, 10 AM – 6 PM IST · <a href="<?= oxyE(oxyPublicWhatsappUrl()) ?>" target="_blank" rel="noopener">Chat on WhatsApp</a></small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">language</span><div><strong>Website</strong><a href="<?= oxyE(OXY_PUBLIC_URL) ?>"><?= oxyE($hostLabel) ?></a><small>Live demo: <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener"><?= oxyE(preg_replace('#^https?://#', '', OXY_DEMO_URL)) ?></a></small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">smartphone</span><div><strong>Mobile app</strong><a href="<?= oxyE(OXY_ANDROID_APP_URL) ?>" target="_blank" rel="noopener">Get OxyFit on Google Play</a><small>Official Android listing · iOS coming soon</small></div></div>
@@ -745,7 +737,6 @@ function oxyPublicFooter(): void {
         <img src="<?= oxyE($chrome['logo']) ?>" alt="<?= oxyE($chrome['title']) ?>" class="footer-logo">
         <p>Membership management software for gyms, studios and sports academies.</p>
         <a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>" class="footer-contact"><span class="material-symbols-outlined">mail</span><?= oxyE(oxyPublicEmail('enquiry')) ?></a>
-        <a href="mailto:<?= oxyE(oxyPublicEmail('support')) ?>" class="footer-contact"><span class="material-symbols-outlined">support_agent</span><?= oxyE(oxyPublicEmail('support')) ?></a>
         <div class="footer-app-links">
           <a href="<?= oxyE(OXY_ANDROID_APP_URL) ?>" target="_blank" rel="noopener" aria-label="Download OxyFit for Android on Google Play"><span class="material-symbols-outlined">android</span>Google Play</a>
           <?php if (OXY_IOS_APP_URL !== ''): ?><a href="<?= oxyE(OXY_IOS_APP_URL) ?>" target="_blank" rel="noopener" aria-label="Download OxyFit for iPhone on the App Store"><span class="material-symbols-outlined">phone_iphone</span>App Store</a><?php endif; ?>
@@ -780,7 +771,7 @@ function oxyPublicFooter(): void {
           <li><a href="support">Support</a></li>
           <li><a href="demo">Book a demo</a></li>
           <li><a href="bugs">Bug Tracker</a></li>
-          <li><a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live demo / log in</a></li>
+          <li><a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a></li>
         </ul>
       </div>
     </div>

@@ -78,6 +78,8 @@ return json_decode(<<<'JSON'
       "topics": [
         "installation-wizard",
         "multi-tenant-domains",
+        "white-label-mobile",
+        "api-native-readiness",
         "demo-data-management",
         "module-access"
       ]
@@ -224,7 +226,7 @@ return json_decode(<<<'JSON'
       "title": "Website banner & Instagram gallery",
       "category": "config",
       "icon": "photo_camera",
-      "summary": "Publish a ROOT-controlled announcement banner and a safe Instagram gallery.",
+      "summary": "Publish a platform announcement banner and a safe Instagram gallery.",
       "file": "banner-gallery.md",
       "categoryTitle": "Configuration"
     },
@@ -331,7 +333,69 @@ return json_decode(<<<'JSON'
       "summary": "Control public subscription pricing, branch add-ons, billing cycles and checkout gating.",
       "file": "platform-pricing.md",
       "categoryTitle": "Configuration"
+    },
+    "white-label-mobile": {
+      "title": "White-label mobile readiness",
+      "category": "deployment",
+      "icon": "phone_iphone",
+      "summary": "Central tenant branding, mobile configuration payload, store readiness and host-only tenant resolution for native apps.",
+      "file": "white-label-mobile.md",
+      "categoryTitle": "Deployment & tenancy"
+    },
+    "api-native-readiness": {
+      "title": "API & native app readiness",
+      "category": "deployment",
+      "icon": "api",
+      "summary": "Versioned API surface, token authentication with refresh rotation, RBAC scoping, devices, push readiness and compatibility rules.",
+      "file": "api-native-readiness.md",
+      "categoryTitle": "Deployment & tenancy"
     }
-  }
+  },
+  "currentVersion": "2.0.0",
+  "versions": [
+    {
+      "version": "2.0.0",
+      "date": "2026-12-26",
+      "status": "Current",
+      "type": "Major platform release",
+      "summary": "Connected fitness platform upgrade covering role-scoped CRM, personal training, lifetime BMI and body-composition analytics, dynamic forms, subscription pricing, white-label readiness and stronger security.",
+      "features": [
+        "Role-scoped Personal Training assignments, trainer workspaces and member portal",
+        "Lifetime BMI and body-composition analytics with goals, exports and printable history",
+        "Dynamic form builder with conditional logic, publishing controls and submissions export",
+        "Subscription pricing calculator with plans, add-ons, discounts, version history and tenant subscription snapshots",
+        "Central tenant branding, host-only tenant resolution, white-label mobile configuration and versioned native API"
+      ],
+      "improvements": [
+        "Unified OxyFit design language across the SaaS app, public website and documentation",
+        "Clearer permissions, empty states, validation messages and audit trails",
+        "Public website navigation, screenshot gallery and documentation search improvements"
+      ],
+      "fixes": [
+        "Tightened tenant and branch isolation across CRM, training, BMI and forms",
+        "Corrected unit conversion, measurement precision and historical record preservation",
+        "Improved upload validation, CSV export safety and session handling"
+      ],
+      "security": [
+        "CRM access restricted to tenant management roles with server-side enforcement",
+        "Trainer and member visibility limited to explicit assignments",
+        "Hardened authentication, CSRF, captcha, rate limiting and payment webhook verification",
+        "Removed internal platform terminology and internal sender addresses from public surfaces"
+      ],
+      "breakingChanges": [
+        "CRM navigation and APIs are unavailable to non-management roles",
+        "Members cannot browse a trainer directory; only assigned trainers are visible",
+        "Public website displays enquiry@oxyfit.org as its only contact mailbox"
+      ],
+      "migrations": [
+        "member_bmi_records extended with body-composition, vitals, source and audit fields",
+        "member_bmi_record_audit, member_bmi_goals and pt_trainer_profiles tables added",
+        "dynamic_forms extended with availability windows, limits, timezone and theme settings",
+        "Stale CRM permissions removed from non-management roles"
+      ],
+      "compatibility": "PHP 8.1+ with MySQL 8 / MariaDB 10.4+ or SQLite for local testing; Apache, LiteSpeed or cPanel-compatible hosting. No Node server, Redis or Docker required.",
+      "url": ""
+    }
+  ]
 }
 JSON, true);
