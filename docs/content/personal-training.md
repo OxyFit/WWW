@@ -1,6 +1,6 @@
 ## Personal Training overview
 
-Personal Training (PT) connects members to trainers through explicit manager-created assignments while keeping every record inside the member's organisation and branch. PT is available to authorised managers, tenant administrators, global managers, trainers and members (through the member portal).
+Personal Training (PT) connects members to trainers through explicit manager-created assignments while keeping every record inside the member's organisation and branch. PT is available to authorised managers, Administrators, Global Managers, Staff with trainer capability and Members (through the member portal).
 
 ## Assigning members to trainers
 

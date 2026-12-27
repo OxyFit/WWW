@@ -379,7 +379,7 @@ return json_decode(<<<'JSON'
       "security": [
         "CRM access restricted to tenant management roles with server-side enforcement",
         "Trainer and member visibility limited to explicit assignments",
-        "Hardened authentication, CSRF, captcha, rate limiting and payment webhook verification",
+        "Hardened authentication, CSRF, invisible form-token protection, rate limiting and payment webhook verification",
         "Removed internal platform terminology and internal sender addresses from public surfaces"
       ],
       "breakingChanges": [

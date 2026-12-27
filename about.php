@@ -30,6 +30,19 @@ oxyPublicHeader(['file' => 'about', 'active' => 'company', 'suffix' => 'About', 
     </div>
   </section>
 
+
+  <section class="section" id="ownership">
+    <div class="container">
+      <div class="info-card ownership-card">
+        <span class="eyebrow">Ownership &amp; corporate details</span>
+        <h2>OxyFit is a product of CONZEX GLOBAL PRIVATE LIMITED</h2>
+        <p>OxyFit is a fitness and business management product of CONZEX GLOBAL PRIVATE LIMITED.</p>
+        <p class="ownership-meta"><strong>CIN: U62090PN2024PTC233073</strong> · <a class="text-link" href="https://www.conzex.com" target="_blank" rel="noopener">www.conzex.com</a></p>
+        <p class="ownership-links">Company legal pages: <a class="text-link" href="https://www.conzex.com/legal/privacy" target="_blank" rel="noopener">Privacy</a> · <a class="text-link" href="https://www.conzex.com/legal/terms" target="_blank" rel="noopener">Terms</a> · <a class="text-link" href="https://www.conzex.com/legal/cookies" target="_blank" rel="noopener">Cookies</a></p>
+      </div>
+    </div>
+  </section>
+
 <?php oxyPublicCta(); ?>
 </main>
 <?php oxyPublicFooter(); ?>

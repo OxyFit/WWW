@@ -1,14 +1,15 @@
 # Multi-tenant domains & hosting
 
-OxyFit separates its public website, documentation portal and SaaS application onto distinct domains. The active organisation is always resolved from the validated request hostname, never from a query parameter or arbitrary header.
+OxyFit separates its public website, documentation portal, legal policy site and SaaS application onto distinct domains. The active organisation is always resolved from the validated request hostname, never from a query parameter or arbitrary header.
 
 ## Domain separation
 
 | Host pattern | Purpose | Behaviour |
 | --- | --- | --- |
-| `www.oxyfit.org` | Public website | Marketing, legal, support, FAQ, demo booking and the public Bug Tracker |
+| `www.oxyfit.org` | Public website | Marketing, support, FAQ, demo booking and the public Bug Tracker |
 | `oxyfit.org` | Bare public domain | `301` redirect to `https://www.oxyfit.org/` |
 | `docs.oxyfit.org` | Documentation | Docs only; app/API/public paths return `421` |
+| `legal.oxyfit.org` | Legal policies | Standalone OxyFit legal policy site; app/API/public paths return `421` |
 | `www.oxyfit.app` | Legacy public host | `301` redirect to `https://www.oxyfit.org/` |
 | `docs.oxyfit.app` | Legacy docs host | `301` redirect to `https://docs.oxyfit.org/` (strips `/docs`) |
 | `oxyfit.app` | SaaS base / API | App shell, APIs and mobile config; designated public redirect only when enabled |
@@ -23,10 +24,10 @@ All hosts are validated against the central domain configuration and an explicit
 
 Every domain and URL is defined once in `public/_domains.php`:
 
-- `oxyfitDomainConfig()` — canonical public, docs, SaaS, API, mobile, demo, contact and phone settings.
+- `oxyfitDomainConfig()` — canonical public, docs, legal, SaaS, API, mobile, demo, contact and phone settings.
 - `oxyfitDomainClassifyHost()` — classifies reserved hosts and legacy redirects.
-- `oxyfitPublicUrl()`, `oxyfitDocsUrl()`, `oxyfitTenantUrl()` — URL builders for the public site, docs and tenant subdomains.
-- `oxyfitDomainDefineConstants()` — publishes `OXYFIT_PUBLIC_URL`, `OXYFIT_DOCS_URL`, `OXYFIT_SAAS_URL`, `OXYFIT_API_URL`, `OXYFIT_LOGIN_URL`, `OXYFIT_DEMO_URL`, `OXYFIT_TENANT_PATTERN`, `OXYFIT_MOBILE_CONFIG_URL`, `OXYFIT_PRODUCT_EMAIL` and related constants.
+- `oxyfitPublicUrl()`, `oxyfitDocsUrl()`, `oxyfitLegalUrl()`, `oxyfitTenantUrl()` — URL builders for the public site, docs, legal site and tenant subdomains.
+- `oxyfitDomainDefineConstants()` — publishes `OXYFIT_PUBLIC_URL`, `OXYFIT_DOCS_URL`, `OXYFIT_LEGAL_URL`, `OXYFIT_SAAS_URL`, `OXYFIT_API_URL`, `OXYFIT_LOGIN_URL`, `OXYFIT_DEMO_URL`, `OXYFIT_TENANT_PATTERN`, `OXYFIT_MOBILE_CONFIG_URL`, `OXYFIT_PRODUCT_EMAIL` and related constants.
 
 Host resolution lives in `includes/functions.php` and is enforced before authentication, session loading, API routing, file access and white-label configuration:
 
@@ -36,7 +37,7 @@ Host resolution lives in `includes/functions.php` and is enforced before authent
 - `oxyfitEnforceHostPolicy()` — enforces canonical HTTPS, legacy redirects and strict entry separation.
 - `resolveInstitutionIdByHost()` — maps the host to an organisation for auth, branding and public flows.
 
-The API router, main app shell, public site, docs renderer, admission form, belt exam form and published dynamic form page all enforce host policy before serving content. Tenant identity for sessions, branding and `/api/public/mobile-config` white-label payloads is derived only from the validated host context or the authenticated user's organisation — never from `?tenant=`, `?institution=` or arbitrary headers. This prevents host-header injection, cross-tenant access, session switching/leakage, file cross-access and push/device leakage.
+The API router, main app shell, public site, docs renderer, legal policy site, admission form, belt exam form and published dynamic form page all enforce host policy before serving content. Tenant identity for sessions, branding and `/api/public/mobile-config` white-label payloads is derived only from the validated host context or the authenticated user's organisation — never from `?tenant=`, `?institution=` or arbitrary headers. This prevents host-header injection, cross-tenant access, session switching/leakage, file cross-access and push/device leakage.
 
 ## Environment configuration
 
@@ -46,6 +47,7 @@ Set these in `.env` (or in your hosting environment) only when overriding the ce
 # Central defaults (shown for reference — these are used when unset)
 OXYFIT_PUBLIC_SITE_URL=https://www.oxyfit.org
 OXYFIT_DOCS_URL=https://docs.oxyfit.org
+OXYFIT_LEGAL_URL=https://legal.oxyfit.org
 OXYFIT_SAAS_URL=https://oxyfit.app
 OXYFIT_API_URL=https://oxyfit.app/api
 OXYFIT_DEMO_URL=https://demo.oxyfit.app
@@ -64,7 +66,7 @@ OXYFIT_APEX_REDIRECT_TO_PUBLIC=0
 OXYFIT_ALLOW_UNKNOWN_HOSTS=1
 ```
 
-Deploy `public/` to the public website web folder, `public/docs/` to the documentation host folder, and the core app to the SaaS host. The bundled `.htaccess` files provide extension-free routes, canonical redirects and security headers on Apache/LiteSpeed. On Nginx, add equivalent try-files rules and pass the original `Host` header to PHP.
+Deploy `public/` to the public website web folder, `public/docs/` to the documentation host folder, `legal/` to the legal policy host folder, and the core app to the SaaS host. The bundled `.htaccess` files provide extension-free routes, canonical redirects and security headers on Apache/LiteSpeed. On Nginx, add equivalent try-files rules and pass the original `Host` header to PHP. Standalone release archives are `oxyfit-public`, `oxyfit-docs`, `oxyfit-legal` and `oxyfit-core` built by `./scripts/package-release.sh`.
 
 ## Sessions, branding and auth
 

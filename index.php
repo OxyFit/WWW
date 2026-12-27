@@ -22,6 +22,10 @@ $highlight = array_slice($features, 0, 6);
           <li><span class="material-symbols-outlined">check_circle</span> Guided onboarding and migration help</li>
           <li><span class="material-symbols-outlined">check_circle</span> Works on any phone or computer</li>
         </ul>
+        <div class="hero-app">
+          <span class="hero-app-label">OxyFit mobile app</span>
+          <?php oxyPublicStoreBadges('store-badges-hero'); ?>
+        </div>
       </div>
       <div class="hero-visual">
         <div class="browser">
@@ -86,7 +90,7 @@ $highlight = array_slice($features, 0, 6);
     <div class="container">
       <div class="stats">
         <div class="stat reveal"><strong><?= count($features) ?></strong><span>connected modules</span></div>
-        <div class="stat reveal"><strong>7</strong><span>ready-made roles</span></div>
+        <div class="stat reveal"><strong>6</strong><span>ready-made roles</span></div>
         <div class="stat reveal"><strong><?= count($solutions) ?></strong><span>business types</span></div>
         <div class="stat reveal"><strong>30 min</strong><span>guided demo</span></div>
       </div>
@@ -102,10 +106,10 @@ $highlight = array_slice($features, 0, 6);
       </div>
       <div class="shot-grid shot-grid-3">
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/tenant-admin-dashboard.jpg" data-lightbox data-lightbox-title="Tenant administration" data-lightbox-caption="Members, staff, revenue, expenses, dues and attendance at a glance." aria-label="Open Tenant administration screenshot in full-screen viewer">
+          <a class="shot-frame" href="assets/img/screenshots/tenant-admin-dashboard.jpg" data-lightbox data-lightbox-title="Administration dashboard" data-lightbox-caption="Members, staff, revenue, expenses, dues and attendance at a glance." aria-label="Open Administration dashboard screenshot in full-screen viewer">
             <img src="assets/img/screenshots/tenant-admin-dashboard.jpg" alt="OxyFit tenant administration dashboard with member, staff, income, expense, dues and attendance cards" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
-          <figcaption><strong>Tenant administration</strong><span>Members, staff, revenue, expenses, dues and attendance at a glance.</span></figcaption>
+          <figcaption><strong>Administration dashboard</strong><span>Members, staff, revenue, expenses, dues and attendance at a glance.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
           <a class="shot-frame" href="assets/img/screenshots/crm-enquiries.jpg" data-lightbox data-lightbox-title="Enquiries &amp; CRM" data-lightbox-caption="Track leads from first contact to admission with stage counts and follow-ups." aria-label="Open Enquiries &amp; CRM screenshot in full-screen viewer">

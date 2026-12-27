@@ -41,7 +41,7 @@ $shotGroups = [
         'title' => 'Controls for owners and administrators',
         'intro' => 'Role-based permissions, dynamic forms, security policy and platform pricing are configured from the app and enforced on the server.',
         'shots' => [
-            ['platform-admin-dashboard', 'Platform administration', 'Organisation-wide health, revenue, expenses, attendance and support.'],
+            ['platform-admin-dashboard', 'Platform operator dashboard', 'Platform-wide health, institutions, revenue, expenses, attendance and support.'],
             ['rbac-permissions', 'Roles & permissions', 'Granular role grants with inherited limits and clear permission groups.'],
             ['form-builder', 'Dynamic form builder', 'Drag-and-drop fields, conditional logic, preview, publishing and submissions.'],
             ['public-dynamic-form', 'Published public form', 'Mobile-friendly public forms with unique URLs, security checks and deduplication.'],

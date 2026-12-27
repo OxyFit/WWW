@@ -50,7 +50,9 @@ Provision or refresh it from the server CLI (requires an already-installed datab
 ```bash
 OXYFIT_DEMO_ADMIN_PASSWORD='...' \\
 OXYFIT_DEMO_MANAGER_PASSWORD='...' \\
+OXYFIT_DEMO_BRANCH_MANAGER_PASSWORD='...' \\
 OXYFIT_DEMO_TRAINER_PASSWORD='...' \\
+OXYFIT_DEMO_FRONTDESK_PASSWORD='...' \\
 OXYFIT_DEMO_MEMBER_PASSWORD='...' \\
 php scripts/setup_demo_tenant.php --show
 ```
@@ -59,12 +61,12 @@ The script is idempotent and creates/updates:
 
 - the `demo` institution with default OxyFit branding (`#DA092D`, default logo) and subdomain mapping `demo.oxyfit.app`;
 - two branches (`HQ`, `KORA`) for branch-isolation demonstrations;
-- demo accounts `demo.admin` (tenant administrator), `demo.manager` (global manager), `demo.trainer` (instructor) and `demo.member` (linked member);
+- demo accounts for all six canonical roles: `demo.admin` (Administrator), `demo.manager` (Global Manager), `demo.branchmanager` (Branch Manager, assigned to the HQ branch), `demo.trainer` (Staff with trainer capability), `demo.frontdesk` (Front Desk) and `demo.member` (Member, linked to a demo member record);
 - the controlled demo dataset (five records per category, all marked as demo) and enables automatic hourly restoration.
 
 Passwords are read from the `OXYFIT_DEMO_*_PASSWORD` environment variables. When an account is first created without an env password, a random password is generated and printed once by `--show`; only a bcrypt hash is stored. Re-run with `--force` to reset passwords from env values and replace the demo dataset. `--no-data` skips the dataset import.
 
-Set `OXYFIT_DEMO_LOGIN_HINT` (or the `demoLoginHint` config key) to the public instructions shown on the demo host login card, for example the published demo usernames and workspace note. Do not publish the tenant administrator or platform-administrator credentials. For a public demo, create a read-only member or front-desk demo account if you do not want visitors to see management screens.
+Set `OXYFIT_DEMO_LOGIN_HINT` (or the `demoLoginHint` config key) to the public instructions shown on the demo host login card, for example the published demo usernames and workspace note. Do not publish the Administrator or platform-operator credentials. For a public demo, publish only the read-only Member account (`demo.member`) if you do not want visitors to see management or reception screens.
 
 Reset and restore the hosted demo dataset at any time with either option:
 

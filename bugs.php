@@ -70,16 +70,6 @@ $bugTypes = ['Website', 'Account & login', 'Payments', 'Mobile experience', 'Doc
               <textarea id="b-desc" name="description" class="textarea" placeholder="Steps to reproduce, what you expected and what happened instead. Do not include private member data or passwords." required></textarea>
               <span class="field-error"></span>
             </div>
-            <div class="field full">
-              <label for="b-captcha">Security check <span class="req">*</span></label>
-              <div class="verify-box">
-                <span class="verify-q" data-captcha-question aria-live="polite"><span class="material-symbols-outlined">shield</span>Loading…</span>
-                <input id="b-captcha" name="captchaAnswer" class="input" inputmode="numeric" autocomplete="off" placeholder="Answer">
-                <button type="button" class="verify-refresh" data-captcha-refresh><span class="material-symbols-outlined">refresh</span>New check</button>
-              </div>
-              <small style="color:var(--muted);font-size:0.8rem">Solve the sum so we know you are not a bot.</small>
-              <span class="field-error"></span>
-            </div>
             <div class="hp-field" aria-hidden="true"><label for="b-website">Leave this empty</label><input id="b-website" name="website" tabindex="-1" autocomplete="off"></div>
             <div class="form-foot">
               <small>We use your email only to follow up on this report. See our <a href="privacy">privacy policy</a>.</small>

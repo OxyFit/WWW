@@ -5,6 +5,7 @@
  * Single source of truth for every OxyFit URL:
  *   - Public website:  https://www.oxyfit.org   (bare oxyfit.org -> www)
  *   - Documentation:   https://docs.oxyfit.org  (docs only)
+ *   - Legal:           https://legal.oxyfit.org  (policies only)
  *   - SaaS / tenants:  https://oxyfit.app, https://<tenant>.oxyfit.app, https://demo.oxyfit.app
  *   - API / mobile:    https://oxyfit.app/api
  *
@@ -76,6 +77,12 @@ if (!function_exists('oxyfitDomainConfig')) {
         );
         $docsHost = strtolower((string)(parse_url($docsUrl, PHP_URL_HOST) ?: 'docs.oxyfit.org'));
 
+        $legalUrl = oxyfitDomainNormalizeUrl(
+            oxyfitDomainEnv('OXYFIT_LEGAL_URL', ''),
+            'https://legal.oxyfit.org'
+        );
+        $legalHost = strtolower((string)(parse_url($legalUrl, PHP_URL_HOST) ?: 'legal.oxyfit.org'));
+
         $loginUrl = rtrim(oxyfitDomainNormalizeUrl(
             oxyfitDomainEnv('OXYFIT_LOGIN_URL', ''),
             $saasUrl
@@ -96,11 +103,12 @@ if (!function_exists('oxyfitDomainConfig')) {
             $apiUrl . '/public/mobile-config'
         ), '/');
 
+        // Store badges are only clickable when a verified official listing URL is supplied.
+        // The Android Play listing is intentionally empty until an official listing is verified.
         $androidAppUrl = trim(oxyfitDomainEnv('OXYFIT_ANDROID_APP_URL', ''));
-        if ($androidAppUrl === '' || !preg_match('#^https://play\.google\.com/store/apps/details\?id=com\.conzex\.oxyfit$#', $androidAppUrl)) {
-            $androidAppUrl = 'https://play.google.com/store/apps/details?id=com.conzex.oxyfit';
+        if ($androidAppUrl !== '' && !preg_match('#^https://play\.google\.com/store/apps/details\?id=[A-Za-z0-9._]+$#', $androidAppUrl)) {
+            $androidAppUrl = '';
         }
-        // iOS is intentionally hidden until a real App Store listing is supplied.
         $iosAppUrl = trim(oxyfitDomainEnv('OXYFIT_IOS_APP_URL', ''));
         if ($iosAppUrl !== '' && !preg_match('#^https://apps\.apple\.com/[^\s]+$#', $iosAppUrl)) {
             $iosAppUrl = '';
@@ -124,6 +132,8 @@ if (!function_exists('oxyfitDomainConfig')) {
             'publicBareHost' => $publicBareHost,
             'docsUrl' => $docsUrl,
             'docsHost' => $docsHost,
+            'legalUrl' => $legalUrl,
+            'legalHost' => $legalHost,
             'saasDomain' => $saasDomain,
             'saasHost' => $saasHost,
             'saasUrl' => $saasUrl,
@@ -163,6 +173,8 @@ if (!function_exists('oxyfitDomainDefineConstants')) {
             'OXYFIT_PRODUCT_URL' => $c['publicUrl'],
             'OXYFIT_DOCS_DOMAIN' => $c['docsHost'],
             'OXYFIT_DOCS_URL' => $c['docsUrl'],
+            'OXYFIT_LEGAL_DOMAIN' => $c['legalHost'],
+            'OXYFIT_LEGAL_URL' => $c['legalUrl'],
             'OXYFIT_SAAS_DOMAIN' => $c['saasHost'],
             'OXYFIT_PLATFORM_BASE_DOMAIN' => $c['saasDomain'],
             'OXYFIT_SAAS_URL' => $c['saasUrl'],
@@ -255,6 +267,10 @@ if (!function_exists('oxyfitDomainClassifyHost')) {
             $out['kind'] = 'docs';
             return $out;
         }
+        if ($host === $c['legalHost']) {
+            $out['kind'] = 'legal';
+            return $out;
+        }
         if ($host === $c['legacyDocsHost']) {
             $out['kind'] = 'docs_legacy';
             $out['canonicalHost'] = $c['docsHost'];
@@ -286,7 +302,7 @@ if (!function_exists('oxyfitDomainClassifyHost')) {
         if (substr($host, -strlen($suffix)) === $suffix) {
             $label = substr($host, 0, -strlen($suffix));
             if ($label !== '' && strpos($label, '.') === false) {
-                if (in_array($label, ['www', 'docs', 'app', 'api', 'admin', 'static', 'cdn', 'mail'], true)) {
+                if (in_array($label, ['www', 'docs', 'legal', 'app', 'api', 'admin', 'static', 'cdn', 'mail'], true)) {
                     return $out;
                 }
                 $out['kind'] = 'tenant_candidate';

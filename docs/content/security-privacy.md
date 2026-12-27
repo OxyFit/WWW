@@ -19,7 +19,7 @@ Every API request checks the authenticated user's organisation and branch scope,
 
 ## Privacy
 
-Members should contact their business for access or correction of their records, since the business controls that data. OxyFit only exposes minimal public information on verification pages. Public forms use a captcha/security check and cross-origin restrictions.
+Members should contact their business for access or correction of their records, since the business controls that data. OxyFit only exposes minimal public information on verification pages. Public forms use an invisible signed form token, a honeypot field, rate limiting and cross-origin restrictions.
 
 ## Reporting a concern
 

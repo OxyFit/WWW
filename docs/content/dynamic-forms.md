@@ -2,7 +2,7 @@
 
 The dynamic form builder lets authorised administrators create multi-page forms without code. Forms are stored in the database with an immutable version snapshot for every save/publish, and responses are stored as structured submissions with status history, analytics and export support.
 
-Default builder access is limited to tenant administrators and global managers; other management roles (for example branch managers) only get access when an explicit `forms` permission is granted by an administrator. Non-management roles have no builder access unless explicitly authorised.
+Default builder access is limited to Administrators and Global Managers; other management roles (for example Branch Managers) only get access when an explicit `forms` permission is granted by an Administrator. Staff, Front Desk and Member roles have no builder access.
 
 ## Building a form
 
@@ -54,7 +54,7 @@ The **Submissions** view lists responses with respondent, timestamp, field value
 
 - All validation is repeated server-side, not just in the browser; hidden conditional fields are only skipped when their condition is false for the submitted data.
 - Terms/consent must be explicitly accepted; repeatable arrays are validated for min/max counts and each item is validated individually.
-- Guest submissions require the security check (captcha); signed-in submissions require a valid CSRF token.
+- Guest submissions are protected by an invisible signed form token, a honeypot field and rate limiting; signed-in submissions require a valid CSRF token.
 - Duplicate identical submissions from the same IP within two minutes are rejected with HTTP 409.
 - Uploads are validated by MIME type, extension, size and decoded content, stored outside direct browsing (`uploads/forms/` is blocked by `.htaccess` and the app router) and served only through authorised endpoints.
 - Theme links (logo/cover) accept only `http(s)` URLs; colours are validated as hex values; text values are escaped on output to prevent XSS and all queries are parameterised.

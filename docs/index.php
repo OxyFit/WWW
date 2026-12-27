@@ -171,7 +171,7 @@ $enquiryEmail = $domain['enquiryEmail'] ?? $contactEmail;
 $appTitle = $brand['appTitle'] ?: 'OxyFit';
 $brandColor = preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$brand['primaryColor']) ? $brand['primaryColor'] : '#DA092D';
 /** Resolve branding asset paths for docs (public docs assets, app-root uploads, or external URLs). */
-$docsAsset = static function (string $url, string $fallback) use ($base, $docsInApp, $siteUrl): string {
+$docsAsset = static function (string $url, string $fallback) use ($base, $docsInApp, $appRoot, $siteUrl): string {
     $url = trim($url);
     if ($url === '' || strpos($url, '..') !== false) return $fallback;
     if (preg_match('#^https?://#i', $url)) return $url;
@@ -647,8 +647,9 @@ if ($topic) {
       <nav aria-label="Footer">
         <a href="<?= oxyDocsE($siteUrl) ?>">Website</a>
         <a href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a>
-        <a href="<?= oxyDocsE($siteUrl) ?>/privacy">Privacy</a>
-        <a href="<?= oxyDocsE($siteUrl) ?>/terms">Terms</a>
+        <a href="<?= oxyDocsE($domain['legalUrl'] ?? ($siteUrl . '/privacy')) ?>/privacy">Privacy</a>
+        <a href="<?= oxyDocsE($domain['legalUrl'] ?? ($siteUrl . '/terms')) ?>/terms">Terms</a>
+        <a href="<?= oxyDocsE($domain['legalUrl'] ?? ($siteUrl . '/cookies')) ?>/cookies">Cookies</a>
         <a href="<?= oxyDocsE($base) ?>/#version-history">Version history</a>
       </nav>
     </div>

@@ -21,7 +21,7 @@ oxyPublicHeader(['file' => 'cookie', 'active' => 'company', 'suffix' => 'Cookie 
       <h2>2. Cookies we use</h2>
       <ul>
         <li><strong>Essential cookies:</strong> required to keep you signed in, protect your session and prevent cross-site request forgery.</li>
-        <li><strong>Security cookies:</strong> short-lived values used to verify forms and limit automated abuse, such as our arithmetic security check and rate limiting.</li>
+        <li><strong>Security cookies:</strong> short-lived values used to verify forms and limit automated abuse, such as signed form tokens and rate limiting.</li>
         <li><strong>Preference storage:</strong> basic interface choices such as a collapsed menu or setup progress may be stored locally on your device.</li>
       </ul>
 

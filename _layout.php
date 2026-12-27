@@ -73,6 +73,16 @@ require_once __DIR__ . '/_domains.php';
     if ($kind === 'public' && !$isHttps) {
         $redirect($domain['publicUrl']);
     }
+    if ($kind === 'legal') {
+        $legalPath = $uri;
+        if (preg_match('#^/(?:public/)?legal(?:/(.*))?$#', $uri, $lm)) {
+            $legalPath = '/' . (string)($lm[1] ?? '');
+        }
+        $legalTarget = rtrim($domain['legalUrl'], '/') . ($legalPath === '/' ? '/' : $legalPath);
+        if ($query !== '') $legalTarget .= '?' . $query;
+        header('Location: ' . $legalTarget, true, 301);
+        exit;
+    }
     $allowed = [$domain['publicHost'], $domain['publicBareHost']];
     foreach (['OXYFIT_ALLOWED_HOSTS', 'OXYFIT_PLATFORM_DOMAINS'] as $envKey) {
         foreach (preg_split('/[\s,]+/', (string)(getenv($envKey) ?: '')) as $h) {
@@ -80,7 +90,7 @@ require_once __DIR__ . '/_domains.php';
             if ($h !== '') $allowed[] = $h;
         }
     }
-    foreach (['OXYFIT_PUBLIC_SITE_URL', 'OXYFIT_DOCS_URL', 'OXYFIT_LOGIN_URL'] as $envKey) {
+    foreach (['OXYFIT_PUBLIC_SITE_URL', 'OXYFIT_DOCS_URL', 'OXYFIT_LEGAL_URL', 'OXYFIT_LOGIN_URL'] as $envKey) {
         $u = trim((string)(getenv($envKey) ?: ''));
         $ph = $u !== '' ? strtolower((string)(parse_url($u, PHP_URL_HOST) ?: '')) : '';
         if ($ph !== '') $allowed[] = $ph;
@@ -104,6 +114,7 @@ if (!defined('OXY_PUBLIC_EMAIL')) {
     define('OXY_PUBLIC_WHATSAPP', 'https://wa.me/' . ltrim(OXY_PUBLIC_PHONE_E164, '+'));
     define('OXY_LOGIN_URL', $oxyDomain['loginUrl']);
     define('OXY_DOCS_URL', $oxyDomain['docsUrl']);
+    define('OXY_LEGAL_URL', $oxyDomain['legalUrl']);
     define('OXY_DEMO_URL', $oxyDomain['demoUrl']);
     define('OXY_ANDROID_APP_URL', $oxyDomain['androidAppUrl']);
     define('OXY_IOS_APP_URL', $oxyDomain['iosAppUrl']);
@@ -183,6 +194,26 @@ function oxyPublicContactPhoneE164(): string {
 
 function oxyPublicWhatsappUrl(): string {
     return 'https://wa.me/' . ltrim(oxyPublicContactPhoneE164(), '+');
+}
+
+/** Official store badge artwork. Badges only link to a verified listing when configured. */
+function oxyPublicStoreBadges(string $extraClass = ''): void {
+    $android = defined('OXY_ANDROID_APP_URL') ? trim((string)OXY_ANDROID_APP_URL) : '';
+    $ios = defined('OXY_IOS_APP_URL') ? trim((string)OXY_IOS_APP_URL) : '';
+    $playImg = 'assets/img/store/google-play.png';
+    $appleImg = 'assets/img/store/app-store.png';
+    echo '<div class="store-badges' . ($extraClass !== '' ? ' ' . oxyE($extraClass) : '') . '">';
+    if ($android !== '') {
+        echo '<a class="store-badge" href="' . oxyE($android) . '" target="_blank" rel="noopener" aria-label="Get OxyFit on Google Play"><img src="' . oxyE($playImg) . '" alt="Get OxyFit on Google Play" width="180" height="54" loading="lazy" decoding="async"></a>';
+    } else {
+        echo '<span class="store-badge is-unlinked"><img src="' . oxyE($playImg) . '" alt="Google Play badge — OxyFit Android listing coming soon" width="180" height="54" loading="lazy" decoding="async"></span>';
+    }
+    if ($ios !== '') {
+        echo '<a class="store-badge" href="' . oxyE($ios) . '" target="_blank" rel="noopener" aria-label="Download OxyFit on the App Store"><img src="' . oxyE($appleImg) . '" alt="Download on the App Store" width="180" height="54" loading="lazy" decoding="async"></a>';
+    } else {
+        echo '<span class="store-badge is-unlinked"><img src="' . oxyE($appleImg) . '" alt="App Store badge — OxyFit iOS listing coming soon" width="180" height="54" loading="lazy" decoding="async"></span>';
+    }
+    echo '</div>';
 }
 
 function oxyPublicMainBannerConfig(): array {
@@ -693,16 +724,6 @@ function oxyPublicContactForm(string $defaultType, string $heading, string $intr
                   <textarea id="f-message" name="message" class="textarea" placeholder="Tell us about your members, branches and what you want to improve." required></textarea>
                   <span class="field-error"></span>
                 </div>
-                <div class="field full">
-                  <label for="f-captcha">Security check <span class="req">*</span></label>
-                  <div class="verify-box">
-                    <span class="verify-q" data-captcha-question aria-live="polite"><span class="material-symbols-outlined">shield</span>Loading…</span>
-                    <input id="f-captcha" name="captchaAnswer" class="input" inputmode="numeric" autocomplete="off" placeholder="Answer" aria-describedby="f-captcha-help">
-                    <button type="button" class="verify-refresh" data-captcha-refresh><span class="material-symbols-outlined">refresh</span>New check</button>
-                  </div>
-                  <small id="f-captcha-help" style="color:var(--muted);font-size:0.8rem">Solve the sum so we know you are not a bot.</small>
-                  <span class="field-error"></span>
-                </div>
                 <div class="hp-field" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
                 <div class="form-foot">
                   <small>We reply from <a href="mailto:<?= oxyE(oxyPublicContactEmail()) ?>"><?= oxyE(oxyPublicContactEmail()) ?></a>, usually within one business day. See our <a href="privacy">privacy policy</a>.</small>
@@ -721,7 +742,7 @@ function oxyPublicContactInfo(): void {
             <div class="info-row"><span class="material-symbols-outlined">mail</span><div><strong>Enquiries, demos &amp; support</strong><a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a><small>Sales, subscriptions, demos and product support</small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">call</span><div><strong>Phone / WhatsApp</strong><a href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>"><?= oxyE(oxyPublicContactPhone()) ?></a><small>Mon – Sat, 10 AM – 6 PM IST · <a href="<?= oxyE(oxyPublicWhatsappUrl()) ?>" target="_blank" rel="noopener">Chat on WhatsApp</a></small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">language</span><div><strong>Website</strong><a href="<?= oxyE(OXY_PUBLIC_URL) ?>"><?= oxyE($hostLabel) ?></a><small>Live demo: <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener"><?= oxyE(preg_replace('#^https?://#', '', OXY_DEMO_URL)) ?></a></small></div></div>
-            <div class="info-row"><span class="material-symbols-outlined">smartphone</span><div><strong>Mobile app</strong><a href="<?= oxyE(OXY_ANDROID_APP_URL) ?>" target="_blank" rel="noopener">Get OxyFit on Google Play</a><small>Official Android listing · iOS coming soon</small></div></div>
+            <div class="info-row"><span class="material-symbols-outlined">smartphone</span><div><strong>Mobile app</strong><small>Official mobile listings will be linked here once verified.</small><?php oxyPublicStoreBadges('store-badges-sm'); ?></div></div>
           </aside>
 <?php
 }
@@ -737,9 +758,9 @@ function oxyPublicFooter(): void {
         <img src="<?= oxyE($chrome['logo']) ?>" alt="<?= oxyE($chrome['title']) ?>" class="footer-logo">
         <p>Membership management software for gyms, studios and sports academies.</p>
         <a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>" class="footer-contact"><span class="material-symbols-outlined">mail</span><?= oxyE(oxyPublicEmail('enquiry')) ?></a>
-        <div class="footer-app-links">
-          <a href="<?= oxyE(OXY_ANDROID_APP_URL) ?>" target="_blank" rel="noopener" aria-label="Download OxyFit for Android on Google Play"><span class="material-symbols-outlined">android</span>Google Play</a>
-          <?php if (OXY_IOS_APP_URL !== ''): ?><a href="<?= oxyE(OXY_IOS_APP_URL) ?>" target="_blank" rel="noopener" aria-label="Download OxyFit for iPhone on the App Store"><span class="material-symbols-outlined">phone_iphone</span>App Store</a><?php endif; ?>
+        <div class="footer-app">
+          <strong>Get the OxyFit mobile app</strong>
+          <?php oxyPublicStoreBadges('store-badges-footer'); ?>
         </div>
         <a href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>" class="footer-contact"><span class="material-symbols-outlined">call</span><?= oxyE(oxyPublicContactPhone()) ?></a>
       </div>
@@ -775,9 +796,12 @@ function oxyPublicFooter(): void {
         </ul>
       </div>
     </div>
+    <div class="container footer-ownership">
+      <p>OxyFit is a fitness and business management product of <a href="https://www.conzex.com" target="_blank" rel="noopener">CONZEX GLOBAL PRIVATE LIMITED</a>. <span>CIN: U62090PN2024PTC233073</span></p>
+    </div>
     <div class="container footer-bottom">
       <p>&copy; <?= date('Y') ?> <?= oxyE($chrome['title'] ?? 'OxyFit') ?>. All rights reserved.</p>
-      <nav aria-label="Legal"><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="cookie">Cookies</a><a href="contact">Contact</a><a href="faq">FAQ</a><a href="pricing">Pricing</a></nav>
+      <nav aria-label="Legal"><a href="<?= oxyE(OXY_LEGAL_URL) ?>/privacy">Privacy</a><a href="<?= oxyE(OXY_LEGAL_URL) ?>/terms">Terms</a><a href="<?= oxyE(OXY_LEGAL_URL) ?>/cookies">Cookies</a><a href="contact">Contact</a><a href="faq">FAQ</a><a href="pricing">Pricing</a></nav>
     </div>
   </footer>
   <script src="assets/site.js" defer></script>

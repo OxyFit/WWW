@@ -1,14 +1,14 @@
 ## Helpdesk overview
 
-Every signed-in user — members, trainers, staff, branch managers, tenant administrators and global managers — can raise support tickets from the app or the member portal. Tickets are stored per organisation and branch, with a unique ticket number for tracking.
+Every signed-in user — Members, Staff (including trainers), Branch Managers, Administrators and Global Managers — can raise support tickets from the app or the member portal. Tickets are stored per organisation and branch, with a unique ticket number for tracking.
 
 ## Roles and ownership
 
 - **Members** create tickets and see only their own ticket history.
 - **Staff and trainers** create tickets for their own organisation and can follow tickets they raise or are assigned to.
-- **Tenant administrators and branch managers** manage tickets within their organisation and branch scope.
+- **Administrators and branch managers** manage tickets within their organisation and branch scope.
 - **Global managers** can manage tickets across tenants only with the appropriate management permission.
-- **Platform administration** has full cross-tenant helpdesk management (customer-facing access is via authorised management roles and support permissions).
+- **The platform operator account** has full cross-tenant helpdesk management (customer-facing access is via authorised management roles and support permissions).
 
 API routes enforce organisation and branch isolation on every ticket, comment, attachment and event lookup. A ticket ID from another tenant is rejected.
 
@@ -41,4 +41,4 @@ Authorised automation can open tickets through the support automation endpoint w
 
 ## Member portal
 
-Members see their ticket list and status in **Support tickets**, can open a ticket with a category and priority, and can add replies or attachments after creation. Security checks (captcha) and CSRF protection apply to ticket creation forms.
+Members see their ticket list and status in **Support tickets**, can open a ticket with a category and priority, and can add replies or attachments after creation. Invisible form-token protection, a honeypot field, rate limiting and CSRF protection apply to ticket creation forms.

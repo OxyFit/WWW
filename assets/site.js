@@ -309,8 +309,6 @@
     var form = $('[data-contact-form]');
     if (!form) return;
     var status = $('[data-form-status]', form);
-    var qEl = $('[data-captcha-question]', form);
-    var refresh = $('[data-captcha-refresh]', form);
     var submit = $('[data-submit]', form);
     var state = { token: '', sending: false };
     var params = new URLSearchParams(location.search);
@@ -347,33 +345,16 @@
       status.hidden = false;
       status.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    function setQuestion(text) {
-      if (!qEl) return;
-      var ic = document.createElement('span');
-      ic.className = 'material-symbols-outlined';
-      ic.textContent = 'shield';
-      qEl.replaceChildren(ic, text);
-    }
-
-    function loadCaptcha() {
+    function loadFormToken() {
       state.token = '';
-      setQuestion('Loading…');
-      if (fieldOf('captchaAnswer')) fieldOf('captchaAnswer').value = '';
-      if (refresh) refresh.disabled = true;
-      return fetch(API + '/public/captcha', { credentials: 'same-origin', cache: 'no-store' })
+      return fetch(API + '/public/form-token?scope=contact', { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) { captureCsrf(r); return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
         .then(function (d) {
-          state.token = d.captchaToken || d.token || '';
+          state.token = d.formToken || '';
           if (d.csrfToken) CSRF = d.csrfToken;
           if (!state.token) throw new Error('no token');
-          var q = d.question || ('What is ' + d.num1 + ' + ' + d.num2 + '?');
-          setQuestion(q.replace(/^What is\s*/i, '').replace(/\?$/, '') + ' = ?');
         })
-        .catch(function () {
-          setQuestion('Unavailable');
-          setError('captchaAnswer', 'The security check could not load. Select "New check" to try again.');
-        })
-        .finally(function () { if (refresh) refresh.disabled = false; });
+        .catch(function () { state.token = ''; });
     }
 
     function value(n) { return ((fieldOf(n) || {}).value || '').trim(); }
@@ -386,7 +367,7 @@
     function validate() {
       var ok = true;
       var isDemo = value('type') === 'demo';
-      ['name', 'email', 'phone', 'business', 'businessType', 'approximateUsers', 'preferredDate', 'preferredTime', 'message', 'captchaAnswer'].forEach(function (n) { setError(n, ''); });
+      ['name', 'email', 'phone', 'business', 'businessType', 'approximateUsers', 'preferredDate', 'preferredTime', 'message'].forEach(function (n) { setError(n, ''); });
       if (value('name').length < 2) { setError('name', 'Please enter the contact person name.'); ok = false; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value('email'))) { setError('email', 'Please enter a valid email address.'); ok = false; }
       var digits = value('phone').replace(/\D/g, '');
@@ -398,12 +379,10 @@
       if (isDemo && !value('preferredDate')) { setError('preferredDate', 'Please choose a preferred demo date.'); ok = false; }
       if (isDemo && !value('preferredTime')) { setError('preferredTime', 'Please choose a preferred demo time.'); ok = false; }
       if (value('message').length < 10) { setError('message', 'Please add a few more details (at least 10 characters).'); ok = false; }
-      if (!/^\d+$/.test(value('captchaAnswer'))) { setError('captchaAnswer', 'Please answer the security check with a number.'); ok = false; }
       return ok;
     }
 
-    if (refresh) refresh.addEventListener('click', function () { setError('captchaAnswer', ''); loadCaptcha(); });
-    ['name', 'email', 'phone', 'business', 'businessType', 'approximateUsers', 'preferredDate', 'preferredTime', 'message', 'captchaAnswer'].forEach(function (n) {
+    ['name', 'email', 'phone', 'business', 'businessType', 'approximateUsers', 'preferredDate', 'preferredTime', 'message'].forEach(function (n) {
       var el = fieldOf(n);
       if (el) el.addEventListener('input', function () { setError(n, ''); });
       if (el) el.addEventListener('change', function () { setError(n, ''); });
@@ -420,7 +399,7 @@
         if (bad) bad.focus();
         return;
       }
-      if (!state.token) { loadCaptcha(); setError('captchaAnswer', 'Please answer the new security check.'); return; }
+      if (!state.token) { loadFormToken(); showStatus('err', 'Your form session expired. Please submit again.'); return; }
       var business = value('business');
       var payload = {
         type: value('type') || 'general',
@@ -440,8 +419,7 @@
         subject: business ? 'Enquiry from ' + business : '',
         message: value('message'),
         website: value('website'),
-        captchaToken: state.token,
-        captchaAnswer: value('captchaAnswer')
+        formToken: state.token
       };
       state.sending = true;
       var label = submit ? submit.textContent : '';
@@ -460,14 +438,13 @@
             showStatus('ok', res.d.message || 'Thank you. We will be in touch shortly.');
           } else {
             var msg = res.d.error || 'We could not send your message. Please try again.';
-            if (/security|captcha|verification/i.test(msg)) setError('captchaAnswer', 'That answer was not right. Please try the new check.');
-            else showStatus('err', msg);
+            showStatus('err', msg);
           }
-          loadCaptcha();
+          loadFormToken();
         })
         .catch(function () {
           showStatus('err', 'Network error. Please check your connection, or email ' + CONTACT_EMAIL + '.');
-          loadCaptcha();
+          loadFormToken();
         })
         .finally(function () {
           state.sending = false;
@@ -475,7 +452,7 @@
         });
     });
 
-    loadCaptcha();
+    loadFormToken();
   }
 
   /* ---------- Public bug report form ---------- */
@@ -483,8 +460,6 @@
     var form = $('[data-bug-form]');
     if (!form) return;
     var status = $('[data-form-status]', form);
-    var qEl = $('[data-captcha-question]', form);
-    var refresh = $('[data-captcha-refresh]', form);
     var submit = $('[data-submit]', form);
     var state = { token: '', sending: false };
 
@@ -511,45 +486,27 @@
       status.hidden = false;
       status.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    function setQuestion(text) {
-      if (!qEl) return;
-      var ic = document.createElement('span');
-      ic.className = 'material-symbols-outlined';
-      ic.textContent = 'shield';
-      qEl.replaceChildren(ic, text);
-    }
-    function loadCaptcha() {
+    function loadFormToken() {
       state.token = '';
-      setQuestion('Loading…');
-      if (fieldOf('captchaAnswer')) fieldOf('captchaAnswer').value = '';
-      if (refresh) refresh.disabled = true;
-      return fetch(API + '/public/captcha', { credentials: 'same-origin', cache: 'no-store' })
+      return fetch(API + '/public/form-token?scope=bug_report', { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) { captureCsrf(r); return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
         .then(function (d) {
-          state.token = d.captchaToken || d.token || '';
+          state.token = d.formToken || '';
           if (d.csrfToken) CSRF = d.csrfToken;
           if (!state.token) throw new Error('no token');
-          var q = d.question || ('What is ' + d.num1 + ' + ' + d.num2 + '?');
-          setQuestion(q.replace(/^What is\s*/i, '').replace(/\?$/, '') + ' = ?');
         })
-        .catch(function () {
-          setQuestion('Unavailable');
-          setError('captchaAnswer', 'The security check could not load. Select "New check" to try again.');
-        })
-        .finally(function () { if (refresh) refresh.disabled = false; });
+        .catch(function () { state.token = ''; });
     }
     function validate() {
       var ok = true;
-      ['subject', 'description', 'pageUrl', 'captchaAnswer'].forEach(function (n) { setError(n, ''); });
+      ['subject', 'description', 'pageUrl'].forEach(function (n) { setError(n, ''); });
       if (value('subject').length < 4) { setError('subject', 'Please enter a short subject.'); ok = false; }
       if (value('description').length < 15) { setError('description', 'Please describe the issue in at least 15 characters.'); ok = false; }
       var email = value('email');
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setError('email', 'Please enter a valid email address or leave it blank.'); ok = false; }
-      if (!/^\d+$/.test(value('captchaAnswer'))) { setError('captchaAnswer', 'Please answer the security check with a number.'); ok = false; }
       return ok;
     }
-    if (refresh) refresh.addEventListener('click', function () { setError('captchaAnswer', ''); loadCaptcha(); });
-    ['subject', 'description', 'email', 'pageUrl', 'captchaAnswer'].forEach(function (n) {
+    ['subject', 'description', 'email', 'pageUrl'].forEach(function (n) {
       var el = fieldOf(n);
       if (el) el.addEventListener('input', function () { setError(n, ''); });
     });
@@ -562,7 +519,7 @@
         if (bad) bad.focus();
         return;
       }
-      if (!state.token) { loadCaptcha(); setError('captchaAnswer', 'Please answer the new security check.'); return; }
+      if (!state.token) { loadFormToken(); showStatus('err', 'Your form session expired. Please submit again.'); return; }
       state.sending = true;
       var label = submit ? submit.textContent : '';
       if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }
@@ -579,8 +536,7 @@
           email: value('email'),
           environment: value('environment'),
           website: value('website'),
-          captchaToken: state.token,
-          captchaAnswer: value('captchaAnswer')
+          formToken: state.token
         })
       })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -591,21 +547,20 @@
             showStatus('ok', (res.d.message || 'Thank you. Your report has been submitted.') + ref);
           } else {
             var msg = res.d.error || 'We could not submit your report. Please try again.';
-            if (/security|captcha|verification/i.test(msg)) setError('captchaAnswer', 'That answer was not right. Please try the new check.');
-            else showStatus('err', msg);
+            showStatus('err', msg);
           }
-          loadCaptcha();
+          loadFormToken();
         })
         .catch(function () {
           showStatus('err', 'Network error. Please check your connection, or email ' + CONTACT_EMAIL + '.');
-          loadCaptcha();
+          loadFormToken();
         })
         .finally(function () {
           state.sending = false;
           if (submit) { submit.disabled = false; submit.textContent = label; }
         });
     });
-    loadCaptcha();
+    loadFormToken();
   }
 
   function boot() {
@@ -615,6 +570,7 @@
     initFeatureExplorer();
     initContactForm();
     initBugForm();
+    initLightbox();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
@@ -650,9 +606,10 @@
     var addonWrap = el('[data-pricing-addons-wrap]');
     var addonList = el('[data-pricing-addon-list]');
     var discountInput = form ? form.elements.discountCode : null;
-    var unconf = el('[data-pricing-unconfigured]');
     var checkoutLink = el('[data-pricing-checkout]');
     var enquiryLink = el('[data-pricing-enquiry]');
+    var enquiryView = el('[data-pricing-enquiry-view]');
+    var calculatorView = el('[data-pricing-calculator-view]');
     function selectedAddons() {
       if (!addonList) return [];
       var out = [];
@@ -680,7 +637,9 @@
       var configured = !!(p && p.configured);
       var sym = (p && p.currencySymbol) || (p && p.currency) || '';
       var plans = (p && Array.isArray(p.plans)) ? p.plans.filter(function (pl) { return pl && pl.active !== false && pl.configured !== false; }) : [];
-      if (unconf) unconf.hidden = configured;
+      if (enquiryView) enquiryView.hidden = configured;
+      if (calculatorView) calculatorView.hidden = !configured;
+      if (statusEl) statusEl.hidden = !configured;
       if (calcBtn) calcBtn.disabled = !configured;
       if (cycleWrap) cycleWrap.hidden = !configured;
       if (el('[data-pricing-plan-name]') && p && p.planName) el('[data-pricing-plan-name]').textContent = p.planName;
@@ -783,9 +742,9 @@
       if (!configured) {
         state.quote = null;
         if (breakdown) breakdown.replaceChildren();
-        setStatus('Pricing is not published yet. Enquire for a tailored quote.');
+        setStatus('Request a tailored quote for your branches.');
       } else {
-        setStatus('Rates shown are configured by OxyFit. Calculate a total for your branch count.');
+        setStatus('Review the configured rates and calculate a total for your branch count.');
       }
       if (configured) calculate(true);
     }
@@ -894,8 +853,9 @@
           renderPricing(p);
         })
         .catch(function () {
-          setStatus('Pricing could not load right now. Please refresh or contact us for a quote.');
-          if (unconf) unconf.hidden = false;
+          setStatus('Request a tailored quote for your branches.');
+          if (enquiryView) enquiryView.hidden = false;
+          if (calculatorView) calculatorView.hidden = true;
         });
     }
     if (form) {
@@ -910,5 +870,3 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPricing, { once: true });
   else bootPricing();
 })();
-
-document.addEventListener('DOMContentLoaded', initLightbox);

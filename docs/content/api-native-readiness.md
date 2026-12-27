@@ -27,7 +27,7 @@ OxyFit keeps business logic, authentication, authorisation, tenant resolution, d
 
 ## Rate limits, validation and audit
 
-- Sensitive endpoints (public quotes, captcha, contact/enquiry, public form submissions, login) apply rate limits.
+- Sensitive endpoints (public quotes, form tokens, contact/enquiry, public form submissions, login) apply rate limits.
 - All inputs are validated and sanitised server-side with structured per-field validation errors.
 - List endpoints support pagination/filtering where applicable (for example form submissions with `limit`, `offset`, `q`, `status`, `from`, `to`).
 - Security-relevant actions are written to the audit log with actor, role, tenant and branch context.

@@ -20,7 +20,7 @@ Page cards follow a consistent header and footer layout with save actions. Savin
 
 ## Platform vs tenant
 
-Core platform branding and policy are managed privately by authorised platform administration. Tenant admins manage their own organisation branding within allowed fields.
+Core platform branding and policy are managed privately by authorised platform administration. Administrators manage their own organisation branding within allowed fields.
 
 
 ## White-label mobile configuration

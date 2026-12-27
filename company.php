@@ -49,7 +49,7 @@ oxyPublicHeader(['file' => 'company', 'active' => 'company', 'suffix' => 'Compan
 <?php oxyPublicContactInfo(); ?>
         <div class="info-card" style="margin-top:16px">
           <h3 style="font-size:1rem">Public resources</h3>
-          <p style="margin-top:6px;color:var(--muted);font-size:0.92rem">Browse the <a class="text-link" href="faq">FAQ</a>, open the <a class="text-link" href="pricing">pricing calculator</a> or report an issue on the <a class="text-link" href="bugs">Bug Tracker</a>.</p>
+          <p style="margin-top:6px;color:var(--muted);font-size:0.92rem">Browse the <a class="text-link" href="faq">FAQ</a>, see <a class="text-link" href="pricing">subscription pricing</a> or report an issue on the <a class="text-link" href="bugs">Bug Tracker</a>.</p>
         </div>
       </div>
       <div class="form-card">
@@ -60,6 +60,19 @@ oxyPublicHeader(['file' => 'company', 'active' => 'company', 'suffix' => 'Compan
           <a href="demo" class="btn btn-ghost">Book a demo</a>
         </div>
         <p style="margin-top:14px;color:var(--muted);font-size:0.9rem">Email <a class="text-link" href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a> or call <a class="text-link" href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>"><?= oxyE(oxyPublicContactPhone()) ?></a>.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="ownership">
+    <div class="container">
+      <div class="info-card ownership-card">
+        <span class="eyebrow">Ownership &amp; corporate details</span>
+        <h2>A product of CONZEX GLOBAL PRIVATE LIMITED</h2>
+        <p>OxyFit is a fitness and business management product of CONZEX GLOBAL PRIVATE LIMITED.</p>
+        <p class="ownership-meta"><strong>CIN: U62090PN2024PTC233073</strong> · <a class="text-link" href="https://www.conzex.com" target="_blank" rel="noopener">www.conzex.com</a></p>
+        <p class="ownership-links">Company legal pages: <a class="text-link" href="https://www.conzex.com/legal/privacy" target="_blank" rel="noopener">Privacy</a> · <a class="text-link" href="https://www.conzex.com/legal/terms" target="_blank" rel="noopener">Terms</a> · <a class="text-link" href="https://www.conzex.com/legal/cookies" target="_blank" rel="noopener">Cookies</a></p>
       </div>
     </div>
   </section>
