@@ -169,7 +169,7 @@ $highlight = array_slice($features, 0, 6);
       <div class="card-grid">
         <article class="card reveal"><div class="card-ico"><span class="material-symbols-outlined">sell</span></div><h3>Pricing &amp; branch calculator</h3><p>Clear monthly, 3-month, 6-month and yearly plans with a calculator for multiple branches.</p><a class="text-link" href="pricing">View pricing <span class="material-symbols-outlined">arrow_forward</span></a></article>
         <article class="card reveal"><div class="card-ico"><span class="material-symbols-outlined">bug_report</span></div><h3>Bug Tracker</h3><p>Report a problem with the public website or product and receive a reference to follow up.</p><a class="text-link" href="bugs">Report an issue <span class="material-symbols-outlined">arrow_forward</span></a></article>
-        <article class="card reveal"><div class="card-ico"><span class="material-symbols-outlined">support_agent</span></div><h3>Talk to our team</h3><p>Questions about onboarding, migration or subscriptions? We reply within one business day.</p><a class="text-link" href="contact">Contact us <span class="material-symbols-outlined">arrow_forward</span></a></article>
+        <article class="card reveal"><div class="card-ico"><span class="material-symbols-outlined">support_agent</span></div><h3>Talk to our team</h3><p>Questions about onboarding, migration or subscriptions? We reply within one business day.</p><a class="text-link" href="https://www.oxyfit.org/contact">Contact us <span class="material-symbols-outlined">arrow_forward</span></a></article>
       </div>
     </div>
   </section>

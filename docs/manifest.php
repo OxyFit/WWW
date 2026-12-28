@@ -77,7 +77,6 @@ return json_decode(<<<'JSON'
       "title": "Deployment & tenancy",
       "icon": "dns",
       "topics": [
-        "installation-wizard",
         "multi-tenant-domains",
         "white-label-mobile",
         "api-native-readiness",
@@ -263,14 +262,6 @@ return json_decode(<<<'JSON'
       "file": "troubleshooting.md",
       "categoryTitle": "Data & help"
     },
-    "installation-wizard": {
-      "title": "Installation wizard",
-      "category": "deployment",
-      "icon": "rocket_launch",
-      "summary": "Install OxyFit with the 10-step wizard, optional demo import and post-install lockdown.",
-      "file": "installation-wizard.md",
-      "categoryTitle": "Deployment & tenancy"
-    },
     "multi-tenant-domains": {
       "title": "Multi-tenant domains & hosting",
       "category": "deployment",
@@ -373,25 +364,29 @@ return json_decode(<<<'JSON'
         "Public pricing restored from the verified historical pricing presentation with Monthly (Rs 1,799 base), 3-month, 6-month and Yearly billing cycles and all features included in every cycle",
         "Backend-validated branch pricing calculator with included branch, additional branch charges, configurable branch packages (including the 3-branch 10% discount tier), applicable tax and enterprise enquiry state",
         "Authorised platform pricing management for administrators and configured pricing managers with version history and immutable subscription pricing snapshots",
-        "Public website header navigation restored with Product and Services mega menus, Pricing, direct About/FAQ/Contact/Bug Tracker links and a Live Demo button, with no Company grouping; Product overview, Features, Services, Demo and FAQ pages restored and /solutions redirected to /services",
-        "Shared ecosystem release identifier and four-project compatibility matrix documented alongside per-project release metadata and changelogs, with Core/Public/Docs/Legal site software versions aligned at 2.1.0 while the legal policy set stays independently versioned at 1.0",
-        "Documentation and Legal headers, footers, typography, colour tokens and components unified with the Public product website"
+        "Public website header navigation restored with Product and Services mega menus, Pricing and a Company dropdown containing About, FAQ, Contact and Bug Tracker in that order, a Contact Us header button and absolute Contact links; Product overview, Features, Services, Demo and FAQ pages restored and /solutions redirected to /services",
+        "Shared ecosystem release identifier and four-project compatibility matrix documented alongside per-project release metadata and changelogs, with Core/Public/Docs/Legal site software versions aligned at 2.1.0 and the legal policy set aligned at 2.1.0",
+        "Documentation and Legal headers, footers, typography, colour tokens and components unified with the Public product website",
+        "Professional customer invoices, payment receipts and staff payslips with optional tax breakdown, tax-inclusive fee snapshots and admin/root payroll access",
+        "Referral tracking records who referred each customer and the salesperson who onboarded them, with configurable referral bonus settings and qualifying/payout lifecycle"
       ],
       "improvements": [
         "Footer logo enlarged approximately 40% with consistent branding, Documentation link, CONZEX copyright wording and CIN across Public, Docs and Legal",
         "Legal policy links removed from the Legal main header and kept only in the footer copyright/legal section; duplicate ownership blocks removed from Legal content",
         "Docs and Legal now use Plus Jakarta Sans, the OxyFit colour system, shared header/footer layout and the global maximum 10px corner radius",
         "Restored Public marketing pages updated to the shared design, central contact details and current legal URLs; duplicate legal pages remain on legal.oxyfit.org and legacy links were replaced",
-        "Public navigation uses accessible Product/Services mega menus on desktop and collapsible grouped links on mobile, with no Company menu or grouping",
+        "Public navigation uses accessible Product/Services mega menus and a Company dropdown on desktop with collapsible grouped links on mobile",
         "Docs buttons, version history notes and compatibility links refined; search, breadcrumbs, on-page contents, prev/next navigation and image lightbox preserved",
-        "Footer mobile-app promotional store badges removed from the Public footer while Core mobile app infrastructure remains intact"
+        "Footer mobile-app promotional store badges removed from the Public footer while Core mobile app infrastructure remains intact",
+        "Docs and Public pages no longer reference installation wizards or backend setup guides; deployment guidance lives in the hosting/install documentation generated in the project root"
       ],
       "fixes": [
         "Restored historical pricing figures and billing cycle labels from verified Public history instead of arbitrary pricing",
         "Corrected Public clean-URL checks, navigation references and legacy links across restored marketing pages",
         "Restored Product, Features, Services, Demo and FAQ pages and redirected the legacy Solutions URL to canonical Services",
         "Fixed stale Docs call-to-action styling and the obsolete pricing/FAQ link on the documentation home",
-        "Removed duplicate company ownership and CIN blocks outside the footer copyright section"
+        "Removed duplicate company ownership and CIN blocks outside the footer copyright section",
+        "Aligned the displayed Legal policy version and every public-facing Contact link with the current 2.1.0 release and canonical https://www.oxyfit.org/contact URL"
       ],
       "security": [
         "Public pricing quotes are recalculated and validated server-side; client-supplied totals are ignored",
@@ -402,13 +397,15 @@ return json_decode(<<<'JSON'
       "breakingChanges": [
         "Legacy Public /solutions URL now 301 redirects to canonical /services; duplicate Public legal pages (/privacy, /terms, /cookie) and unused /company and /support routes remain removed",
         "Legal header no longer exposes legal policy links; policy navigation remains in the Legal sidebar and Terms/Privacy/Cookies remain in the footer legal section",
-        "Legal site software version is aligned to 2.1.0 with Core, Public and Docs; the legal policy set remains independently versioned at 1.0",
+        "Legal site software version is aligned to 2.1.0 with Core, Public and Docs; the legal policy set aligned at 2.1.0",
         "Additional-branch pricing requires an authorised administrator or pricing manager to configure the per-branch rate before multi-branch quotes can be calculated"
       ],
       "migrations": [
         "No destructive database schema migration; existing schema remains compatible",
         "Platform pricing configuration gains branchPackages, pricingManagers, cycle price labels and version history; saved configuration is normalised with defaults",
-        "Existing subscriptions and invoices keep their stored snapshots and amounts; new snapshots record pricingVersion"
+        "Existing subscriptions and invoices keep their stored snapshots and amounts; new snapshots record pricingVersion",
+        "Additive fields and tables for referrals, referral bonus settings and tax-inclusive fee snapshot breakdowns; no destructive changes to existing records",
+        "Payslip salary transactions enforce duplicate staff/month guards while allowing admin/root payroll generation"
       ],
       "compatibility": "PHP 8.1+ with MySQL 8 / MariaDB 10.4+ or SQLite for local testing; Apache, LiteSpeed or cPanel-compatible hosting. No Node server, Redis or Docker required. Public website, Docs and Legal are independently deployable static/PHP projects with no shared database dependency.",
       "url": ""
@@ -464,7 +461,7 @@ return json_decode(<<<'JSON'
     "public": "2.1.0",
     "docs": "2.1.0",
     "legalSite": "2.1.0",
-    "legalPolicy": "1.0"
+    "legalPolicy": "2.1.0"
   }
 }
 JSON, true);

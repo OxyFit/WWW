@@ -6,6 +6,7 @@
   var API = (apiMeta && apiMeta.content) || '../api';
   var contactEmailMeta = document.querySelector('meta[name="oxy-contact-email"]');
   var CONTACT_EMAIL = (contactEmailMeta && contactEmailMeta.content) || 'enquiry@oxyfit.org';
+  var CONTACT_URL = 'https://www.oxyfit.org/contact';
   var CSRF = '';
   function publicHeaders(extra) {
     var h = Object.assign({ Accept: 'application/json' }, extra || {});
@@ -174,7 +175,7 @@
         if (e.key === 'ArrowDown' && document.activeElement === btn) {
           e.preventDefault();
           open(item);
-          var first = $('.mega a', item);
+          var first = $('.mega a, .nav-drop a', item);
           if (first) first.focus();
         }
       });
@@ -184,7 +185,7 @@
     });
     if (scrim) scrim.addEventListener('click', function () { closeAll(null); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(null); });
-    $$('.mega a', header).forEach(function (a) { a.addEventListener('click', function () { closeAll(null); }); });
+    $$('.mega a, .nav-drop a', header).forEach(function (a) { a.addEventListener('click', function () { closeAll(null); }); });
 
     var toggle = $('[data-nav-toggle]');
     var mobile = $('#mobile-nav');
@@ -651,7 +652,7 @@
         var badge = $('[data-plan-badge]', pricingRoot);
         if (badge) { badge.hidden = !cycle.badge; badge.textContent = cycle.badge || ''; }
         var cta = $('[data-plan-cta]', pricingRoot);
-        if (cta) cta.setAttribute('href', 'contact?type=subscription&cycle=' + encodeURIComponent(cycle.key) + '#contact-form');
+        if (cta) cta.setAttribute('href', CONTACT_URL + '?type=subscription&cycle=' + encodeURIComponent(cycle.key) + '#contact-form');
         if (updateHash && history.replaceState) {
           try { history.replaceState(null, '', '#cycle-' + cycle.key); } catch (_) {}
         }
@@ -722,14 +723,14 @@
         if (cycleSelect && cycleSelect.value) params.set('cycle', cycleSelect.value);
         if (pkg) params.set('package', pkg.id);
         if (isEnterprise) params.set('enterprise', '1');
-        enquiryLink.href = 'contact?' + params.toString() + '#contact-form';
+        enquiryLink.href = CONTACT_URL + '?' + params.toString() + '#contact-form';
         if (enterpriseBtn) enterpriseBtn.href = enchantHref(params);
       }
     }
     function enchantHref(params) {
       var next = new URLSearchParams(params.toString());
       next.set('enterprise', '1');
-      return 'contact?' + next.toString() + '#contact-form';
+      return CONTACT_URL + '?' + next.toString() + '#contact-form';
     }
 
     function renderPricing(pricing) {
@@ -856,7 +857,7 @@
       var params = new URLSearchParams({ type: 'subscription', branches: String(branches) });
       if (cycleSelect && cycleSelect.value) params.set('cycle', cycleSelect.value);
       if (packageSelect && packageSelect.value) params.set('package', packageSelect.value);
-      a.href = 'contact?' + params.toString() + '#contact-form';
+      a.href = CONTACT_URL + '?' + params.toString() + '#contact-form';
       a.textContent = 'Request a tailored quote';
       links.append(a);
       wrap.append(icon, body, links);
@@ -908,7 +909,7 @@
       });
       if (q.packageId) params.set('package', q.packageId);
       if (q.enterpriseEnquiry) params.set('enterprise', '1');
-      if (enquiryLink) enquiryLink.href = 'contact?' + params.toString() + '#contact-form';
+      if (enquiryLink) enquiryLink.href = CONTACT_URL + '?' + params.toString() + '#contact-form';
       if (enterpriseBtn) enterpriseBtn.href = enchantHref(params);
       var msgField = document.querySelector('[data-contact-form] [name="message"]');
       if (msgField && !msgField.value.trim()) {

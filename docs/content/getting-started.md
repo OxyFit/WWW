@@ -43,4 +43,4 @@ You need PHP 7.4 or newer (PHP 8 recommended).
 - **macOS / Linux:** run `./start.sh` in the OxyFit folder.
 - **Windows:** double-click `start.bat`.
 
-The first launch opens the installation wizard. For hosting instructions see the deployment guide included with the product.
+Your platform administrator prepares the workspace and signs you in with the credentials provided for your organisation.

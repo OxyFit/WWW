@@ -1,6 +1,6 @@
 ## OxyFit default branding
 
-OxyFit ships with its own name, logo, icon and colour. These defaults are used on the login screen, dashboard shell, sidebar, header, footer, public website, emails, notifications, generated documents, installer and error pages.
+OxyFit ships with its own name, logo, icon and colour. These defaults are used on the login screen, dashboard shell, sidebar, header, footer, public website, emails, notifications, generated documents and error pages.
 
 ## Tenant branding
 

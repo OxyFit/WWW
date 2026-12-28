@@ -62,7 +62,7 @@ $branchRateConfigured = !empty($initialPricing['branchRateConfigured']);
 $pricingJson = json_encode($initialPricing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 $features = oxyPublicData('features')['categories'] ?? [];
 $faq = $pricingFallback['faq'] ?? [];
-$enquiryHref = 'contact?type=subscription#contact-form';
+$enquiryHref = 'https://www.oxyfit.org/contact?type=subscription#contact-form';
 $periodLabel = static function (int $months): string {
     return $months === 1 ? '/ month' : '/ ' . $months . ' months';
 };

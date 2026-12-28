@@ -129,6 +129,7 @@ if (!in_array($requestHost, $domain['localHosts'], true)) {
     }
 }
 $siteUrl = rtrim($docsEnv('OXYFIT_PUBLIC_SITE_URL', $domain['publicUrl']), '/');
+$contactUrl = 'https://www.oxyfit.org/contact';
 $loginUrl = rtrim($docsEnv('OXYFIT_LOGIN_URL', $domain['loginUrl']), '/') . '/';
 $configuredCanonicalBase = trim((string)getenv('OXYFIT_DOCS_CANONICAL_BASE'));
 $canonicalBase = rtrim($docsEnv('OXYFIT_DOCS_CANONICAL_BASE', $domain['docsUrl']), '/');
@@ -233,6 +234,7 @@ function oxyDocsInline(string $text, string $base, string $siteUrl): string {
         if (preg_match('#^javascript:#i', $url)) return '';
         if (strpos($url, 'images/') === 0) return $base . '/' . $url;
         if (strpos($url, '/') === 0) return $url;
+        if ($url === 'contact') return 'https://www.oxyfit.org/contact';
         if (preg_match('/\.md$/i', $url)) $url = preg_replace('/\.md$/i', '', $url);
         return $base . '/' . $url;
     };
@@ -508,14 +510,14 @@ if ($topic) {
       </a>
       <nav class="main-nav docs-main-nav" aria-label="Main">
         <ul class="nav-list" role="list">
-          <li class="nav-item"><a class="nav-trigger" href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a></li>
+          <li class="nav-item"><a class="nav-trigger" href="<?= oxyDocsE($contactUrl) ?>">Contact</a></li>
           <li class="nav-item"><a class="nav-trigger" href="<?= oxyDocsE($siteUrl) ?>/about">About</a></li>
           <li class="nav-item"><a class="nav-trigger" href="<?= oxyDocsE($siteUrl) ?>/bugs">Bug Tracker</a></li>
         </ul>
       </nav>
       <div class="header-actions docs-header-actions">
         <span class="docs-version-badge" title="Current documentation version">Current · v<?= oxyDocsE($docsVersion) ?></span>
-        <a class="btn btn-demo btn-sm docs-demo-btn" href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a>
+        <a class="btn btn-demo btn-sm docs-demo-btn" href="<?= oxyDocsE($contactUrl) ?>">Contact Us</a>
       </div>
     </div>
   </header>
@@ -583,7 +585,7 @@ if ($topic) {
           <div>
             <span class="docs-eyebrow"><span class="material-symbols-outlined">history</span> Release history</span>
             <h2 id="version-history-title">Documentation versions</h2>
-            <p>Current documentation version: <strong>v<?= oxyDocsE($docsVersion) ?></strong><?php if (!empty($projectVersions)): ?> · Core v<?= oxyDocsE((string)($projectVersions['core'] ?? $docsVersion)) ?> · Public v<?= oxyDocsE((string)($projectVersions['public'] ?? $docsVersion)) ?> · Legal site v<?= oxyDocsE((string)($projectVersions['legalSite'] ?? $docsVersion)) ?> (policy set v<?= oxyDocsE((string)($projectVersions['legalPolicy'] ?? '1.0')) ?>)<?php endif; ?><?php if ($ecosystemRelease !== ''): ?> · Ecosystem release <strong><?= oxyDocsE($ecosystemRelease) ?></strong><?php endif; ?>. Only released versions with verified dates are listed. See the <a href="<?= oxyDocsE($base) ?>/release-compatibility">release compatibility matrix</a>.</p>
+            <p>Current documentation version: <strong>v<?= oxyDocsE($docsVersion) ?></strong><?php if (!empty($projectVersions)): ?> · Core v<?= oxyDocsE((string)($projectVersions['core'] ?? $docsVersion)) ?> · Public v<?= oxyDocsE((string)($projectVersions['public'] ?? $docsVersion)) ?> · Legal site v<?= oxyDocsE((string)($projectVersions['legalSite'] ?? $docsVersion)) ?> (policy set v<?= oxyDocsE((string)($projectVersions['legalPolicy'] ?? '2.1.0')) ?>)<?php endif; ?><?php if ($ecosystemRelease !== ''): ?> · Ecosystem release <strong><?= oxyDocsE($ecosystemRelease) ?></strong><?php endif; ?>. Only released versions with verified dates are listed. See the <a href="<?= oxyDocsE($base) ?>/release-compatibility">release compatibility matrix</a>.</p>
           </div>
           <form class="docs-version-picker" method="get" action="<?= oxyDocsE($base) ?>/">
             <label for="docs-version-select">Version</label>
@@ -644,7 +646,7 @@ if ($topic) {
           <p>Our team replies to sales, billing and technical questions within one business day.</p>
         </div>
         <div class="docs-home-cta-actions">
-          <a class="btn btn-primary btn-sm" href="<?= oxyDocsE($siteUrl) ?>/contact">Contact us</a>
+          <a class="btn btn-primary btn-sm" href="<?= oxyDocsE($contactUrl) ?>">Contact us</a>
           <a class="btn btn-demo btn-sm" href="<?= oxyDocsE($siteUrl) ?>/pricing#faq">Read the pricing FAQ</a>
         </div>
       </section>
@@ -709,7 +711,7 @@ if ($topic) {
         <ul role="list">
           <li><a href="<?= oxyDocsE($siteUrl) ?>/about">About</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/faq">FAQ</a></li>
-          <li><a href="<?= oxyDocsE($siteUrl) ?>/contact">Contact</a></li>
+          <li><a href="<?= oxyDocsE($contactUrl) ?>">Contact</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/bugs">Bug Tracker</a></li>
         </ul>
       </div>

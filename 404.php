@@ -12,7 +12,7 @@ oxyPublicHeader(['file' => '404', 'active' => '', 'suffix' => 'Page not found', 
       <p style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
         <a href="./" class="btn btn-primary">Go to the home page</a>
         <a href="pricing" class="btn btn-ghost">See pricing</a>
-        <a href="contact" class="btn btn-ghost">Contact us</a>
+        <a href="https://www.oxyfit.org/contact" class="btn btn-ghost">Contact us</a>
       </p>
     </div>
   </section>

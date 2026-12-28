@@ -466,14 +466,18 @@ function oxyPublicHeader(array $page): void {
     $menu = oxyPublicMenuData();
     $features = $menu['product']['items'] ?? [];
     $services = $menu['services']['items'] ?? [];
+    $contactUrl = 'https://www.oxyfit.org/contact';
+    $companyLinks = [
+        'about' => ['label' => 'About', 'href' => 'about', 'icon' => 'info'],
+        'faq' => ['label' => 'FAQ', 'href' => 'faq', 'icon' => 'help'],
+        'contact' => ['label' => 'Contact', 'href' => $contactUrl, 'icon' => 'mail'],
+        'bugs' => ['label' => 'Bug Tracker', 'href' => 'bugs', 'icon' => 'bug_report'],
+    ];
     $directLinks = [
         'pricing' => ['label' => 'Pricing', 'href' => 'pricing'],
-        'about' => ['label' => 'About', 'href' => 'about'],
-        'faq' => ['label' => 'FAQ', 'href' => 'faq'],
-        'contact' => ['label' => 'Contact', 'href' => 'contact'],
-        'bugs' => ['label' => 'Bug Tracker', 'href' => 'bugs'],
     ];
     $activeMega = in_array($active, ['product', 'features'], true) ? 'product' : (in_array($active, ['services', 'solutions'], true) ? 'services' : '');
+    $companyActive = in_array($active, array_keys($companyLinks), true);
     $isActive = fn(string $key) => $active === $key ? ' is-active' : '';
     ?>
 <!DOCTYPE html>
@@ -529,11 +533,19 @@ function oxyPublicHeader(array $page): void {
 <?php foreach ($directLinks as $key => $item): ?>
           <li class="nav-item"><a class="nav-trigger<?= $isActive($key) ?>" href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= oxyE($item['label']) ?></a></li>
 <?php endforeach; ?>
+          <li class="nav-item has-drop" data-mega>
+            <button type="button" class="nav-trigger<?= $companyActive ? ' is-active' : '' ?>" aria-expanded="false" aria-haspopup="true" aria-controls="nav-company">Company <span class="material-symbols-outlined">expand_more</span></button>
+            <div class="nav-drop" id="nav-company" role="region" aria-label="Company">
+<?php foreach ($companyLinks as $key => $item): ?>
+              <a href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><span class="material-symbols-outlined"><?= oxyE($item['icon']) ?></span><?= oxyE($item['label']) ?></a>
+<?php endforeach; ?>
+            </div>
+          </li>
         </ul>
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-demo btn-sm" href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a>
+        <a class="btn btn-demo btn-sm" href="<?= oxyE($contactUrl) ?>">Contact Us</a>
         <button type="button" class="nav-toggle" data-nav-toggle aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><span class="material-symbols-outlined">menu</span></button>
       </div>
     </div>
@@ -559,9 +571,16 @@ function oxyPublicHeader(array $page): void {
 <?php foreach ($directLinks as $key => $item): ?>
       <a class="m-top<?= $isActive($key) ?>" href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= oxyE($item['label']) ?></a>
 <?php endforeach; ?>
+      <details class="m-group"<?= $companyActive ? ' open' : '' ?>><summary>Company <span class="material-symbols-outlined">expand_more</span></summary>
+        <div class="m-links">
+<?php foreach ($companyLinks as $key => $item): ?>
+          <a href="<?= oxyE($item['href']) ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><span class="material-symbols-outlined"><?= oxyE($item['icon']) ?></span><?= oxyE($item['label']) ?></a>
+<?php endforeach; ?>
+        </div>
+      </details>
       <div class="m-actions">
         <a href="demo" class="btn btn-ghost">Book a demo</a>
-        <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener" class="btn btn-demo">Live Demo</a>
+        <a href="<?= oxyE($contactUrl) ?>" class="btn btn-demo">Contact Us</a>
       </div>
     </div>
   </header>
@@ -697,7 +716,7 @@ function oxyPublicContactInfo(): void {
             <div class="info-row"><span class="material-symbols-outlined">mail</span><div><strong>Enquiries, demos &amp; support</strong><a href="mailto:<?= oxyE(oxyPublicEmail('enquiry')) ?>"><?= oxyE(oxyPublicEmail('enquiry')) ?></a><small>Sales, subscriptions, demos and product support</small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">call</span><div><strong>Phone / WhatsApp</strong><a href="tel:<?= oxyE(oxyPublicContactPhoneE164()) ?>"><?= oxyE(oxyPublicContactPhone()) ?></a><small>Mon – Sat, 10 AM – 6 PM IST · <a href="<?= oxyE(oxyPublicWhatsappUrl()) ?>" target="_blank" rel="noopener">Chat on WhatsApp</a></small></div></div>
             <div class="info-row"><span class="material-symbols-outlined">language</span><div><strong>Website</strong><a href="<?= oxyE(OXY_PUBLIC_URL) ?>"><?= oxyE($hostLabel) ?></a><small>Live demo: <a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener"><?= oxyE(preg_replace('#^https?://#', '', OXY_DEMO_URL)) ?></a></small></div></div>
-            <div class="info-row"><span class="material-symbols-outlined">menu_book</span><div><strong>Documentation</strong><a href="<?= oxyE(OXY_DOCS_URL) ?>"><?= oxyE(preg_replace('#^https?://#', '', OXY_DOCS_URL)) ?></a><small>Setup guides, module help and troubleshooting</small></div></div>
+            <div class="info-row"><span class="material-symbols-outlined">menu_book</span><div><strong>Documentation</strong><a href="<?= oxyE(OXY_DOCS_URL) ?>"><?= oxyE(preg_replace('#^https?://#', '', OXY_DOCS_URL)) ?></a><small>Product documentation, module help and troubleshooting</small></div></div>
           </aside>
 <?php
 }
@@ -729,7 +748,7 @@ function oxyPublicFooter(): void {
         <ul role="list">
           <li><a href="about">About</a></li>
           <li><a href="faq">FAQ</a></li>
-          <li><a href="contact">Contact</a></li>
+          <li><a href="https://www.oxyfit.org/contact">Contact</a></li>
           <li><a href="bugs">Bug Tracker</a></li>
         </ul>
       </div>

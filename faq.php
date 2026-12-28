@@ -6,7 +6,7 @@ $groups = [
     ['How quickly can we start?', 'Most businesses are running within a few days: set your plans and branches, invite staff and import members from CSV. Onboarding help is included.'],
     ['Do my members need to install an app?', 'No. The member portal works in any phone or computer browser. Staff can use OxyFit on desktop, tablet and mobile.'],
     ['Can we move our existing member list?', 'Yes. Export your current list as a spreadsheet and import members from CSV. Send us the file and we will help during onboarding.'],
-    ['How do subscriptions work?', 'Every module is included in your OxyFit workspace. The plan includes one branch; additional branches are paid add-ons. See the <a href="pricing">pricing page</a> for the live calculator, or <a href="demo">book a demo</a> / <a href="contact">contact us</a>.'],
+    ['How do subscriptions work?', 'Every module is included in your OxyFit workspace. The plan includes one branch; additional branches are paid add-ons. See the <a href="pricing">pricing page</a> for the live calculator, or <a href="demo">book a demo</a> / <a href="https://www.oxyfit.org/contact">contact us</a>.'],
   ],
   'Members & admissions' => [
     ['Can members apply online?', 'Yes. Share your public admission link; applicants fill in their details and documents, and staff approve or reject them in the Applications Console.'],
@@ -34,7 +34,7 @@ $groups = [
   'Support' => [
     ['Where do I report a problem?', 'Use our public <a href="bugs">Bug Tracker</a>, email <a href="mailto:' . oxyE(oxyPublicEmail('support')) . '">' . oxyE(oxyPublicEmail('support')) . '</a>, or use Report a Bug inside the app after logging in.'],
     ['How do I contact the team?', 'Email <a href="mailto:' . oxyE(oxyPublicEmail('enquiry')) . '">' . oxyE(oxyPublicEmail('enquiry')) . '</a>, call <a href="tel:' . oxyE(oxyPublicContactPhoneE164()) . '">' . oxyE(oxyPublicContactPhone()) . '</a> or <a href="' . oxyE(oxyPublicWhatsappUrl()) . '" target="_blank" rel="noopener">chat on WhatsApp</a>. We usually reply within one business day.'],
-    ['Where can I get onboarding help?', 'Email <a href="mailto:' . oxyE(oxyPublicEmail('support')) . '">' . oxyE(oxyPublicEmail('support')) . '</a> or use the <a href="contact">contact form</a>. Our team helps with setup, imports, daily workflows and troubleshooting.'],
+    ['Where can I get onboarding help?', 'Email <a href="mailto:' . oxyE(oxyPublicEmail('support')) . '">' . oxyE(oxyPublicEmail('support')) . '</a> or use the <a href="https://www.oxyfit.org/contact">contact form</a>. Our team helps with setup, imports, daily workflows and troubleshooting.'],
   ],
 ];
 ?>
@@ -43,7 +43,7 @@ $groups = [
     <div class="container">
       <span class="eyebrow">Help centre</span>
       <h1>Frequently asked questions</h1>
-      <p>Straight answers about running your business on OxyFit. Can't find what you need? <a href="contact">Contact our team</a>.</p>
+      <p>Straight answers about running your business on OxyFit. Can't find what you need? <a href="https://www.oxyfit.org/contact">Contact our team</a>.</p>
     </div>
   </section>
 

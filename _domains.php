@@ -9,7 +9,7 @@
  *   - SaaS / tenants:  https://oxyfit.app, https://<tenant>.oxyfit.app, https://demo.oxyfit.app
  *   - API / mobile:    https://oxyfit.app/api
  *
- * Every link, canonical tag, redirect, e-mail template, setup wizard screen,
+ * Every link, canonical tag, redirect, e-mail template, configuration screen,
  * deployment script and mobile configuration reads from here. Never hardcode a
  * domain elsewhere. Deployments may override values through the environment,
  * but the defaults always follow the public / docs / SaaS separation.

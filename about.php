@@ -27,7 +27,7 @@ oxyPublicHeader(['file' => 'about', 'active' => 'about', 'suffix' => 'About', 'd
         <li><span class="material-symbols-outlined">check_circle</span>Your data stays yours, and you can export it whenever you like.</li>
         <li><span class="material-symbols-outlined">check_circle</span>Onboarding help is included, and email support is answered by real people.</li>
       </ul>
-      <p style="margin-top:24px"><a class="btn btn-primary" href="contact">Talk to our team</a> <a class="btn btn-ghost" href="pricing">See pricing</a></p>
+      <p style="margin-top:24px"><a class="btn btn-primary" href="https://www.oxyfit.org/contact">Talk to our team</a> <a class="btn btn-ghost" href="pricing">See pricing</a></p>
     </div>
   </section>
 

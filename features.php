@@ -34,7 +34,7 @@ $total = array_sum(array_map(fn($c) => count($c['items'] ?? []), $features));
         </div>
       </details>
 <?php endforeach; ?>
-      <p class="acc-empty" data-feature-empty hidden>No features match your search. <a class="text-link" href="contact?type=general#contact-form">Ask us instead</a></p>
+      <p class="acc-empty" data-feature-empty hidden>No features match your search. <a class="text-link" href="https://www.oxyfit.org/contact?type=general#contact-form">Ask us instead</a></p>
     </div>
   </section>
 
