@@ -10,6 +10,7 @@ Repository: https://github.com/OxyFit/Docs — independently versioned, grouped 
 - Fixed stale home CTA link (pricing FAQ) and button styles.
 - Renamed the Docs header CTA to Contact Us and pointed all Contact links at https://www.oxyfit.org/contact; removed installation-wizard and setup-guide references.
 - Documented professional invoices/receipts with optional tax, staff payslips and referral/salesperson tracking.
+- Replaced Docs logos, icons, favicons and social share image with the new OxyFit Brandkit assets (light/dark logo variants, SVG/PNG, app icon and ICO).
 
 ## [2.0.0] — 2026-12-26 — Ecosystem release 2026.12.25
 - 33 documentation topics with version history, deployment/tenancy guides, on-page TOC, callouts and search.
