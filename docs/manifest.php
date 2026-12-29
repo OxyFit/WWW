@@ -367,7 +367,7 @@ return json_decode(<<<'JSON'
         "Public website header navigation restored with Product and Services mega menus, Pricing and a Company dropdown containing About, FAQ, Contact and Bug Tracker in that order, a Contact Us header button and absolute Contact links; Product overview, Features, Services, Demo and FAQ pages restored and /solutions redirected to /services",
         "Shared ecosystem release identifier and four-project compatibility matrix documented alongside per-project release metadata and changelogs, with Core/Public/Docs/Legal site software versions aligned at 2.1.0 and the legal policy set aligned at 2.1.0",
         "Documentation and Legal headers, footers, typography, colour tokens and components unified with the Public product website",
-        "New OxyFit Brandkit assets applied across Core, Public, Docs and Legal: light/dark logo SVGs and PNGs, transparent icon, app icon, favicon PNG/ICO and refreshed social share image",
+        "OxyFit Brandkit source assets applied across Core, Public, Docs and Legal using only the exact 17 official files: light/dark logo SVGs and PNGs, transparent icon, app icon, favicon ICO, three photography backgrounds, avatar, logo preview and business templates",
         "Professional customer invoices, payment receipts and staff payslips with optional tax breakdown, tax-inclusive fee snapshots and admin/root payroll access",
         "Referral tracking records who referred each customer and the salesperson who onboarded them, with configurable referral bonus settings and qualifying/payout lifecycle"
       ],

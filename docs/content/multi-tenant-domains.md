@@ -13,14 +13,14 @@ OxyFit separates its public website, documentation portal, legal policy site and
 | `www.oxyfit.app` | Legacy public host | `301` redirect to `https://www.oxyfit.org/` |
 | `docs.oxyfit.app` | Legacy docs host | `301` redirect to `https://docs.oxyfit.org/` (strips `/docs`) |
 | `oxyfit.app` | SaaS base / API | App shell, APIs and mobile config; designated public redirect only when enabled |
-| `demo.oxyfit.app` | Live demo workspace only | Resolves exclusively to the provisioned `demo` organisation (`scripts/setup_demo_tenant.php`); never falls back to the default organisation, returns `400` until provisioned, and never redirects to the public site |
+| `demo.oxyfit.app` | Live demo workspace only | Resolves to the provisioned `demo` organisation (`scripts/setup_demo_tenant.php`), or to the default organisation only for an explicitly confirmed demo setup; never falls back unconditionally, returns `400` otherwise, and never redirects to the public site |
 | `cust1.oxyfit.app` | Customer tenant | Resolves to that customer's organisation and never redirects |
 | `app.oxyfit.app` | Hosted app host | Reserved platform app host |
 | Custom hostname | Customer-owned domain | Resolves through a validated host mapping |
 
 All hosts are validated against the central domain configuration and an explicit allowlist. Unknown or malformed hosts are rejected with `400`, which prevents host-header injection and cross-tenant leakage. `oxyfit.app` bare host redirects to the public site only when `OXYFIT_APEX_REDIRECT_TO_PUBLIC=1` is set; API and cron paths remain available for mobile clients.
 
-A fresh installation requires an explicit production FQDN in the setup wizard. The backend rejects blank values, localhost/IPs, non-production suffixes, `demo.oxyfit.app`, `www.oxyfit.org`, `docs.oxyfit.org`, `legal.oxyfit.org`, `oxyfit.app`, `app.oxyfit.app` and other reserved OxyFit platform hosts. The validated FQDN is stored as `appBaseUrl` (used dynamically for site/email/cron links even when the request host is unavailable) and binds the default organisation via `oxyfitPersistDefaultTenantHost()` — never from `HTTP_HOST`. `demo.oxyfit.app` is reserved exclusively for the live demo workspace: only `scripts/setup_demo_tenant.php` provisions the `demo` organisation and owns that host, and it never falls back to the default tenant.
+The setup wizard auto-detects the current request origin into the Application Base URL field and prefills it for editing. A normal fresh installation requires an explicit production FQDN: the backend rejects blank values, localhost/IPs, non-production suffixes, `www.oxyfit.org`, `docs.oxyfit.org`, `legal.oxyfit.org`, `oxyfit.app`, `app.oxyfit.app` and other reserved OxyFit platform hosts. When the detected or entered address is not a valid production FQDN, the wizard shows an explicit **Is this a demo?** checkbox; ticking it locks the URL to exactly `https://demo.oxyfit.app` and the backend accepts the demo host only with that confirmation. The validated URL is stored as `appBaseUrl` (used dynamically for site/email/cron links even when the request host is unavailable) and binds the default organisation via `oxyfitPersistDefaultTenantHost()` — never from `HTTP_HOST`. `demo.oxyfit.app` resolves to the `demo` organisation provisioned by `scripts/setup_demo_tenant.php` (which releases any default-tenant claim), or to the default organisation only for an explicitly confirmed demo setup; otherwise it returns `400` and never falls back.
 
 ## Central configuration
 
@@ -76,7 +76,7 @@ Deploy `public/` to the public website web folder, `public/docs/` to the documen
 - Tenant branding is applied only when configured and valid; missing logos or colours fall back to the central OxyFit defaults.
 - Mobile apps must use the SaaS API base URL and resolve the tenant from the selected tenant subdomain or validated host; never hardcode a single customer tenant.
 - Wildcard DNS (`*.oxyfit.app`) plus a valid TLS certificate is recommended for subdomain deployments. Custom domains need their own certificate and a mapping to the correct organisation.
-- Configured subdomains such as `cus1.oxyfit.app`, `abc.oxyfit.app` and `demo.oxyfit.app` resolve to their mapped organisations server-side; `demo.oxyfit.app` resolves only to the provisioned `demo` tenant, and demo and tenant hosts never redirect to the public website.
+- Configured subdomains such as `cus1.oxyfit.app`, `abc.oxyfit.app` and `demo.oxyfit.app` resolve to their mapped organisations server-side; `demo.oxyfit.app` resolves only to the provisioned `demo` tenant or an explicitly confirmed demo setup, and demo and tenant hosts never redirect to the public website.
 - Mobile apps fetch tenant branding/environment from `/api/public/mobile-config` for the resolved host. See **White-label mobile readiness** and **API & native app readiness**.
 
 > [!WARNING]

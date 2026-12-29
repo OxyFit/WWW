@@ -119,7 +119,7 @@ button { font: inherit; cursor: pointer; }
 .section-head p { margin-top: 14px; color: var(--muted); font-size: 1.05rem; }
 
 /* Hero */
-.hero { position: relative; padding: 80px 0 64px; overflow: hidden; background-color: #fff; background-image: linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.86) 55%, rgba(255,255,255,0.7) 100%), url('brandkit/backgrounds/oxyfit-gym-wall.jpg'); background-position: center, center right; background-size: cover, cover; background-repeat: no-repeat, no-repeat; }
+.hero { position: relative; padding: 80px 0 64px; overflow: hidden; background-color: #fff; background-image: linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.86) 55%, rgba(255,255,255,0.7) 100%), url('brandkit/backgrounds/oxyfit-strength.jpg'); background-position: center, center right; background-size: cover, cover; background-repeat: no-repeat, no-repeat; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
 .hero h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.035em; margin-top: 16px; }
 .hero-lede { margin-top: 20px; font-size: 1.15rem; color: var(--ink-2); max-width: 560px; }
@@ -493,7 +493,7 @@ body.lightbox-open { overflow: hidden; }
 
 
 /* Brand kit page */
-.brand-hero { position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.86) 60%, rgba(255,255,255,0.68) 100%), url('brandkit/backgrounds/oxyfit-gym-wall.jpg') center / cover no-repeat; }
+.brand-hero { position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.86) 60%, rgba(255,255,255,0.68) 100%), url('brandkit/backgrounds/oxyfit-studio.jpg') center / cover no-repeat; }
 .brand-hero p strong { color: var(--ink); }
 .brand-asset-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .brand-asset-card, .brand-token-card, .brand-download-card, .brand-reference-card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-sm); padding: 16px; display: flex; flex-direction: column; gap: 10px; }

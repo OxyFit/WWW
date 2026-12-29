@@ -37,23 +37,21 @@ Every official OxyFit Brandkit asset ships with Core, Public, Docs and Legal and
 | --- | --- |
 | Light-background logo | `/assets/brandkit/logos/oxyfit-logo-light.svg`, `/assets/brandkit/logos/oxyfit-logo-light.png` |
 | Dark-background logo | `/assets/brandkit/logos/oxyfit-logo-dark.svg`, `/assets/brandkit/logos/oxyfit-logo-dark.png` |
-| Icon mark | `/assets/brandkit/icons/oxyfit-icon.svg` (plus `/assets/oxyfit-icon.png`) |
+| Icon mark | `/assets/brandkit/icons/oxyfit-icon.svg` |
 | App icon | `/assets/brandkit/icons/oxyfit-app-icon.png` |
-| Favicon | `/assets/brandkit/icons/oxyfit-favicon.ico` (plus `/assets/favicon.png`) |
+| Favicon | `/assets/brandkit/icons/oxyfit-favicon.ico` |
 | Logo usage reference | `/assets/brandkit/references/oxyfit-logo-preview.png` |
 
 ### Photography and backgrounds
 
 | Asset | File |
 | --- | --- |
-| Default background artwork | `/assets/brandkit/photography/bg.png` (also `/assets/bg.png`) |
-| Default member avatar | `/assets/brandkit/photography/user.jpg` (also `/assets/user.jpg`) |
-| OxyFit Gym Wall | `/assets/brandkit/backgrounds/oxyfit-gym-wall.jpg` |
+| Default member avatar | `/assets/brandkit/photography/user.jpg` |
 | OxyFit Strength Story | `/assets/brandkit/backgrounds/oxyfit-strength-story.jpg` |
 | OxyFit Strength | `/assets/brandkit/backgrounds/oxyfit-strength.jpg` |
 | OxyFit Studio | `/assets/brandkit/backgrounds/oxyfit-studio.jpg` |
 
-The login screen uses the official OxyFit Studio background by default, and the public, docs and legal sites use the official brand backgrounds in their hero sections with the shared visual language.
+The login screen uses the official OxyFit Studio background by default, and the public, docs and legal sites use the official OxyFit Strength Story/Strength/Studio backgrounds in their hero sections with the shared visual language. Only assets supplied in the OxyFit Brandkit are bundled.
 
 ### Business templates
 

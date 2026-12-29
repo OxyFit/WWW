@@ -313,17 +313,69 @@ if (!function_exists('oxyfitDomainClassifyHost')) {
     }
 }
 
+if (!function_exists('oxyfitDetectSetupBaseUrl')) {
+    /**
+     * Auto-detect the current installation origin for the setup wizard's
+     * Application Base URL field. This is only a suggested value: the host is
+     * still validated server-side on submit (including the explicit demo opt-in).
+     */
+    function oxyfitDetectSetupBaseUrl(): string
+    {
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host === '') {
+            $host = trim((string)($_SERVER['SERVER_NAME'] ?? ''));
+        }
+        if ($host === '') {
+            return '';
+        }
+        if (strpos($host, ',') !== false) {
+            $host = trim(explode(',', $host)[0]);
+        }
+        $host = preg_replace('/\s+/', '', $host) ?? '';
+        if ($host === '' || preg_match('#[/\\\\@?\#]#', $host)) {
+            return '';
+        }
+        $https = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
+        $protoHeader = (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '');
+        if ($protoHeader !== '' && strtolower(trim(explode(',', $protoHeader)[0])) === 'https') {
+            $https = true;
+        }
+        if ((string)($_SERVER['SERVER_PORT'] ?? '') === '443') {
+            $https = true;
+        }
+        return ($https ? 'https' : 'http') . '://' . strtolower($host);
+    }
+}
+
 if (!function_exists('oxyfitValidateSetupHost')) {
     /**
-     * Validate the explicit production FQDN required during a fresh installation.
-     * Rejects empty values, IPs, ports, local/reserved TLDs and platform domains
-     * (including demo.oxyfit.app and www/docs/legal/app hosts).
+     * Validate the Application Base URL required during a fresh installation.
+     * A normal installation requires an explicit production FQDN (rejecting
+     * blank values, IPs, ports, local/reserved TLDs and platform domains).
+     * When the administrator explicitly ticks "Is this a demo?", the only
+     * accepted value is exactly https://demo.oxyfit.app.
      *
      * @return array{valid:bool,host:string,url:string,error:string}
      */
-    function oxyfitValidateSetupHost(string $value): array
+    function oxyfitValidateSetupHost(string $value, bool $demoConfirmed = false): array
     {
+        $c = oxyfitDomainConfig();
+        $demoHost = strtolower((string)($c['demoHost'] ?? 'demo.oxyfit.app')) ?: 'demo.oxyfit.app';
+        $demoUrl = 'https://' . $demoHost;
         $raw = trim($value);
+        if ($demoConfirmed) {
+            if ($raw === '') {
+                return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'When "Is this a demo?" is checked, Application Base URL must be exactly ' . $demoUrl . '.'];
+            }
+            // When the administrator explicitly confirms "Is this a demo?", only
+            // the exact HTTPS demo origin is accepted (no scheme omission, port,
+            // path, credentials, query string or fragment).
+            $demoPattern = '#^https://' . preg_quote($demoHost, '#') . '/?$#i';
+            if (!preg_match($demoPattern, $raw)) {
+                return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'When "Is this a demo?" is checked, Application Base URL must be exactly ' . $demoUrl . ' (HTTPS, no port, path or query string).'];
+            }
+            return ['valid' => true, 'host' => $demoHost, 'url' => $demoUrl, 'error' => ''];
+        }
         if ($raw === '') {
             return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Application Base URL is required. Enter the production FQDN where this OxyFit installation will run (for example https://app.yourcompany.com).'];
         }
@@ -346,6 +398,9 @@ if (!function_exists('oxyfitValidateSetupHost')) {
             return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Please enter a valid production FQDN.'];
         }
         $host = rtrim($host, '.');
+        if ($host === $demoHost || $host === 'demo.oxyfit.app') {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'demo.oxyfit.app is only allowed for a demo installation. Tick "Is this a demo?" to install the demo at ' . $demoUrl . ', or enter your own production FQDN.'];
+        }
         $ipCandidate = trim($host, '[]');
         if (filter_var($ipCandidate, FILTER_VALIDATE_IP)) {
             return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'IP addresses and local hosts cannot be used. Enter a production FQDN such as app.yourcompany.com.'];
@@ -359,7 +414,6 @@ if (!function_exists('oxyfitValidateSetupHost')) {
         if (in_array($tld, $blockedTlds, true)) {
             return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Local, test and reserved domains cannot be used. Enter a production FQDN.'];
         }
-        $c = oxyfitDomainConfig();
         $blockedHosts = array_filter([
             strtolower((string)($c['demoHost'] ?? '')),
             strtolower((string)($c['publicHost'] ?? '')),

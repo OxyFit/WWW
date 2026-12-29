@@ -10,8 +10,8 @@ Repository: https://github.com/OxyFit/Docs — independently versioned, grouped 
 - Fixed stale home CTA link (pricing FAQ) and button styles.
 - Renamed the Docs header CTA to Contact Us and pointed all Contact links at https://www.oxyfit.org/contact; removed installation-wizard and setup-guide references.
 - Documented professional invoices/receipts with optional tax, staff payslips and referral/salesperson tracking.
-- Replaced Docs logos, icons, favicons and social share image with the official OxyFit Brandkit assets, bundled all remaining Brandkit assets (backgrounds, photography, finance/presentation/Word templates, logo preview reference), applied the official brand hero background and linked downloads from the Branding guide and footer.
-- Documented the strict setup requirement for an explicit production FQDN, server-side rejection of demo/reserved/local hosts, dynamic `appBaseUrl` usage and `demo.oxyfit.app` exclusivity as the provisioned live demo workspace with sample data (no default-tenant fallback).
+- Replaced Docs logos, icons, favicons and metadata imagery with official OxyFit Brandkit source assets, bundled only the 17 Brandkit source files (three photography backgrounds, default avatar, finance/presentation/Word templates and logo preview reference), applied the official brand hero background and linked downloads from the Branding guide and footer.
+- Documented Application Base URL auto-detection, the strict production FQDN requirement with the explicit **Is this a demo?** checkbox accepting only exactly `https://demo.oxyfit.app`, dynamic `appBaseUrl` usage and `demo.oxyfit.app` resolution to the provisioned demo tenant or an explicitly confirmed demo setup.
 
 ## [2.0.0] — 2026-12-26 — Ecosystem release 2026.12.25
 - 33 documentation topics with version history, deployment/tenancy guides, on-page TOC, callouts and search.

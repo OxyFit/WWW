@@ -457,7 +457,7 @@ function oxyPublicHeader(array $page): void {
     $title = trim((string)($b['appTitle'] ?? '')) ?: 'OxyFit';
     $pageTitle = !empty($page['suffix']) ? ($page['suffix'] . ' — ' . $title) : ($title . ' — Membership management software for fitness and sports businesses');
     $logo = oxyPublicAssetUrl((string)($b['logoUrl'] ?? ''), 'assets/img/oxyfit-logo.png');
-    $favicon = oxyPublicAssetUrl((string)($b['faviconUrl'] ?? ($b['appIcon'] ?? '')), 'assets/img/favicon.png');
+    $favicon = oxyPublicAssetUrl((string)($b['faviconUrl'] ?? ($b['appIcon'] ?? '')), 'assets/brandkit/icons/oxyfit-app-icon.png');
     $color = preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)($b['primaryColor'] ?? '')) ? $b['primaryColor'] : '#DA092D';
     $active = (string)($page['active'] ?? '');
     $slug = preg_replace('/\.php$/', '', (string)($page['file'] ?? ''));
@@ -501,14 +501,14 @@ function oxyPublicHeader(array $page): void {
   <meta property="og:description" content="<?= oxyE($page['description'] ?? 'OxyFit is membership management software for gyms, studios and sports academies.') ?>">
   <meta property="og:url" content="<?= oxyE($canonical) ?>">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="<?= oxyE(OXY_PUBLIC_URL . '/assets/img/oxyfit-social.jpg') ?>">
+  <meta property="og:image" content="<?= oxyE(OXY_PUBLIC_URL . '/assets/brandkit/references/oxyfit-logo-preview.png') ?>">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<?= oxyE($pageTitle) ?>">
   <meta name="twitter:description" content="<?= oxyE($page['description'] ?? 'OxyFit is membership management software for gyms, studios and sports academies.') ?>">
   <link rel="icon" type="image/png" href="<?= oxyE($favicon) ?>">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:image" content="<?= oxyE(OXY_PUBLIC_URL . '/assets/img/oxyfit-social.jpg') ?>">
+  <meta property="og:image:width" content="1400">
+  <meta property="og:image:height" content="806">
+  <meta name="twitter:image" content="<?= oxyE(OXY_PUBLIC_URL . '/assets/brandkit/references/oxyfit-logo-preview.png') ?>">
   <meta name="theme-color" content="<?= oxyE($color) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

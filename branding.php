@@ -5,12 +5,11 @@ $assetsBase = 'assets/brandkit';
 $logoItems = [
     ['name' => 'Logo — light', 'file' => 'logos/oxyfit-logo-light.svg', 'png' => 'logos/oxyfit-logo-light.png', 'preview' => 'logos/oxyfit-logo-light.png', 'bg' => 'light'],
     ['name' => 'Logo — dark', 'file' => 'logos/oxyfit-logo-dark.svg', 'png' => 'logos/oxyfit-logo-dark.png', 'preview' => 'logos/oxyfit-logo-dark.png', 'bg' => 'dark'],
-    ['name' => 'Icon mark', 'file' => 'icons/oxyfit-icon.svg', 'png' => '', 'preview' => 'assets/img/oxyfit-icon.png', 'bg' => 'light'],
+    ['name' => 'Icon mark', 'file' => 'icons/oxyfit-icon.svg', 'png' => '', 'preview' => 'icons/oxyfit-icon.svg', 'bg' => 'light'],
     ['name' => 'App icon', 'file' => 'icons/oxyfit-app-icon.png', 'png' => '', 'preview' => 'icons/oxyfit-app-icon.png', 'bg' => 'light'],
-    ['name' => 'Favicon', 'file' => 'icons/oxyfit-favicon.ico', 'png' => '', 'preview' => 'assets/img/favicon.png', 'bg' => 'light'],
+    ['name' => 'Favicon', 'file' => 'icons/oxyfit-favicon.ico', 'png' => '', 'preview' => 'icons/oxyfit-favicon.ico', 'bg' => 'light'],
 ];
 $backgrounds = [
-    ['OxyFit Gym Wall', 'backgrounds/oxyfit-gym-wall.jpg'],
     ['OxyFit Strength Story', 'backgrounds/oxyfit-strength-story.jpg'],
     ['OxyFit Strength', 'backgrounds/oxyfit-strength.jpg'],
     ['OxyFit Studio', 'backgrounds/oxyfit-studio.jpg'],
@@ -76,18 +75,6 @@ $templates = [
         <article class="brand-token-card"><span class="brand-swatch brand-swatch-light"></span><h3>Surface</h3><p><code>#F8FAFC</code> — light page and card surfaces.</p></article>
         <article class="brand-token-card"><span class="brand-token-ico"><span class="material-symbols-outlined">text_fields</span></span><h3>Typography</h3><p><strong>Plus Jakarta Sans</strong> with Material Symbols icons and a maximum 10px UI radius.</p></article>
       </div>
-      <div class="brand-photo-grid">
-        <article class="brand-asset-card">
-          <div class="brand-asset-preview brand-asset-photo"><img src="assets/img/bg.png" alt="OxyFit brand background artwork" loading="lazy"></div>
-          <h3>Brand background artwork</h3>
-          <a class="text-link" href="<?= oxyE($assetsBase) ?>/photography/bg.png" download><span class="material-symbols-outlined">download</span> Download PNG</a>
-        </article>
-        <article class="brand-asset-card">
-          <div class="brand-asset-preview brand-asset-photo"><img src="assets/img/user.jpg" alt="OxyFit default member avatar" loading="lazy"></div>
-          <h3>Default avatar</h3>
-          <a class="text-link" href="<?= oxyE($assetsBase) ?>/photography/user.jpg" download><span class="material-symbols-outlined">download</span> Download JPG</a>
-        </article>
-      </div>
     </div>
   </section>
 
@@ -96,7 +83,7 @@ $templates = [
       <div class="section-head">
         <span class="eyebrow">Backgrounds</span>
         <h2>Official photography backgrounds</h2>
-        <p>Four approved backgrounds for login screens, campaigns and presentation covers.</p>
+        <p>Official photography from the OxyFit Brandkit for login screens, avatars, campaigns and presentation covers.</p>
       </div>
       <div class="brand-bg-grid">
 <?php foreach ($backgrounds as $bg): ?>
@@ -105,6 +92,10 @@ $templates = [
           <figcaption><strong><?= oxyE($bg[0]) ?></strong><a class="text-link" href="<?= oxyE($assetsBase . '/' . $bg[1]) ?>" download><span class="material-symbols-outlined">download</span> JPG</a></figcaption>
         </figure>
 <?php endforeach; ?>
+        <figure class="brand-bg-card">
+          <img src="<?= oxyE($assetsBase) ?>/photography/user.jpg" alt="OxyFit default member avatar" loading="lazy">
+          <figcaption><strong>Default member avatar</strong><a class="text-link" href="<?= oxyE($assetsBase) ?>/photography/user.jpg" download><span class="material-symbols-outlined">download</span> JPG</a></figcaption>
+        </figure>
       </div>
     </div>
   </section>
