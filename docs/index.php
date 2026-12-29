@@ -721,6 +721,7 @@ if ($topic) {
           <li><a href="<?= oxyDocsE($base) ?>/">Documentation</a></li>
           <li><a href="<?= oxyDocsE($base) ?>/#version-history">Version history</a></li>
           <li><a href="<?= oxyDocsE($base) ?>/release-compatibility">Compatibility matrix</a></li>
+          <li><a href="<?= oxyDocsE($siteUrl) ?>/branding">Brand kit</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/pricing#calculator">Branch calculator</a></li>
           <li><a href="<?= oxyDocsE($siteUrl) ?>/pricing#faq">Pricing FAQ</a></li>
           <li><a href="<?= oxyDocsE($domain['demoUrl']) ?>" target="_blank" rel="noopener">Live Demo</a></li>

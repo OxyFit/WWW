@@ -43,7 +43,7 @@ A scheduled run only recreates the demo batch when it is due, so running the cro
 
 ## Hosted demo tenant (`demo.oxyfit.app`)
 
-`demo.oxyfit.app` is an isolated OxyFit SaaS organisation (code `demo`, id `demo`) on the same application deployment as the tenant workspaces. It never serves the public website and never redirects to `oxyfit.org`. Once provisioned, the demo host resolves to this organisation from the central domain configuration, so browsers and mobile clients see only demo-tenant branding and data. On a fresh single-organisation install where the demo tenant has not been provisioned yet, `demo.oxyfit.app` falls back to the default organisation bound during setup; running the provisioning script claims the host for the isolated demo tenant.
+`demo.oxyfit.app` is an isolated OxyFit SaaS organisation (code `demo`, id `demo`) on the same application deployment as the tenant workspaces, provisioned exclusively for the live demo workspace with sample data. It never serves the public website and never redirects to `oxyfit.org`. The demo host resolves only to this provisioned `demo` organisation from the central domain configuration, so browsers and mobile clients see only demo-tenant branding and data. A fresh installation rejects `demo.oxyfit.app` as its production FQDN, and the demo host never falls back to the default organisation — it returns `400` until `scripts/setup_demo_tenant.php` has provisioned the demo tenant and claimed the host.
 
 Provision or refresh it from the server CLI (requires an already-installed database):
 
@@ -66,7 +66,7 @@ The script is idempotent and creates/updates:
 
 Passwords are read from the `OXYFIT_DEMO_*_PASSWORD` environment variables. When an account is first created without an env password, a random password is generated and printed once by `--show`; only a bcrypt hash is stored. Re-run with `--force` to reset passwords from env values and replace the demo dataset. `--no-data` skips the dataset import.
 
-Set `OXYFIT_DEMO_LOGIN_HINT` (or the `demoLoginHint` config key) to the public instructions shown on the demo host login card, for example the published demo usernames and workspace note. Do not publish the Administrator or platform-operator credentials. For a public demo, publish only the read-only Member account (`demo.member`) if you do not want visitors to see management or reception screens.
+The demo host login card shows this exact note by default: `Demo workspace with sample data only. Sign in with the demo account shared by the OxyFit team, or request access at oxyfit.org/demo.` `OXYFIT_DEMO_LOGIN_HINT` (or the `demoLoginHint` config key) can override it, for example with the published demo usernames. Do not publish the Administrator or platform-operator credentials. For a public demo, publish only the read-only Member account (`demo.member`) if you do not want visitors to see management or reception screens.
 
 Reset and restore the hosted demo dataset at any time with either option:
 

@@ -312,3 +312,94 @@ if (!function_exists('oxyfitDomainClassifyHost')) {
         return $out;
     }
 }
+
+if (!function_exists('oxyfitValidateSetupHost')) {
+    /**
+     * Validate the explicit production FQDN required during a fresh installation.
+     * Rejects empty values, IPs, ports, local/reserved TLDs and platform domains
+     * (including demo.oxyfit.app and www/docs/legal/app hosts).
+     *
+     * @return array{valid:bool,host:string,url:string,error:string}
+     */
+    function oxyfitValidateSetupHost(string $value): array
+    {
+        $raw = trim($value);
+        if ($raw === '') {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Application Base URL is required. Enter the production FQDN where this OxyFit installation will run (for example https://app.yourcompany.com).'];
+        }
+        if (strpos($raw, '://') === false) {
+            $raw = 'https://' . $raw;
+        }
+        $parts = parse_url($raw);
+        if (!is_array($parts) || empty($parts['host'])) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Please enter a valid Application Base URL with a production FQDN.'];
+        }
+        $scheme = strtolower((string)($parts['scheme'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Application Base URL must start with http:// or https://.'];
+        }
+        if (!empty($parts['user']) || !empty($parts['pass']) || isset($parts['port']) || isset($parts['query']) || isset($parts['fragment'])) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Application Base URL must be a clean production FQDN without credentials, port, query string or fragment.'];
+        }
+        $host = strtolower((string)$parts['host']);
+        if (strpos($host, '..') !== false) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Please enter a valid production FQDN.'];
+        }
+        $host = rtrim($host, '.');
+        $ipCandidate = trim($host, '[]');
+        if (filter_var($ipCandidate, FILTER_VALIDATE_IP)) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'IP addresses and local hosts cannot be used. Enter a production FQDN such as app.yourcompany.com.'];
+        }
+        if (strlen($host) > 253 || !preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/', $host)) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Enter a valid production FQDN with a public domain suffix (for example app.yourcompany.com).'];
+        }
+        $labels = explode('.', $host);
+        $tld = (string)end($labels);
+        $blockedTlds = ['localhost', 'local', 'localdomain', 'test', 'invalid', 'example', 'internal', 'lan', 'home', 'arpa', 'onion'];
+        if (in_array($tld, $blockedTlds, true)) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Local, test and reserved domains cannot be used. Enter a production FQDN.'];
+        }
+        $c = oxyfitDomainConfig();
+        $blockedHosts = array_filter([
+            strtolower((string)($c['demoHost'] ?? '')),
+            strtolower((string)($c['publicHost'] ?? '')),
+            strtolower((string)($c['publicBareHost'] ?? '')),
+            strtolower((string)($c['docsHost'] ?? '')),
+            strtolower((string)($c['legalHost'] ?? '')),
+            strtolower((string)($c['saasDomain'] ?? '')),
+            strtolower((string)($c['saasHost'] ?? '')),
+            'demo.oxyfit.app',
+        ]);
+        if (in_array($host, $blockedHosts, true)) {
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'demo.oxyfit.app and reserved OxyFit public, docs, legal and app hosts cannot be used for a new installation. Enter your own production FQDN.'];
+        }
+        $platformRoots = array_values(array_unique(array_filter([
+            strtolower((string)($c['saasDomain'] ?? '')),
+            strtolower((string)($c['publicBareHost'] ?? '')),
+            'oxyfit.app',
+            'oxyfit.org',
+        ])));
+        $envPlatform = getenv('OXYFIT_PLATFORM_DOMAINS');
+        if ($envPlatform !== false && trim((string)$envPlatform) !== '') {
+            foreach (preg_split('/[\s,]+/', (string)$envPlatform) as $pd) {
+                $pd = strtolower(trim((string)$pd));
+                if ($pd !== '') $platformRoots[] = $pd;
+            }
+        }
+        foreach (array_unique($platformRoots) as $root) {
+            if ($host === $root || substr($host, -strlen('.' . $root)) === '.' . $root) {
+                return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Reserved OxyFit platform hosts (including demo.oxyfit.app, www, docs, legal and tenant hosts) cannot be used for a new installation. Enter your own production FQDN.'];
+            }
+        }
+        foreach ($labels as $label) {
+            if (in_array($label, ['demo', 'www', 'docs', 'legal', 'app', 'api', 'admin', 'static', 'cdn', 'mail'], true) && count($labels) <= 2) {
+                return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Reserved host labels cannot be used. Enter a production FQDN such as app.yourcompany.com.'];
+            }
+        }
+        $path = (string)($parts['path'] ?? '');
+        if ($path === '/') $path = '';
+        $path = rtrim($path, '/');
+        $url = $scheme . '://' . $host . $path;
+        return ['valid' => true, 'host' => $host, 'url' => $url, 'error' => ''];
+    }
+}

@@ -119,7 +119,7 @@ button { font: inherit; cursor: pointer; }
 .section-head p { margin-top: 14px; color: var(--muted); font-size: 1.05rem; }
 
 /* Hero */
-.hero { position: relative; padding: 80px 0 64px; overflow: hidden; background: radial-gradient(1200px 500px at 85% -10%, rgba(218, 9, 45, 0.09), transparent 60%), radial-gradient(900px 400px at -10% 10%, rgba(59, 130, 246, 0.07), transparent 60%); }
+.hero { position: relative; padding: 80px 0 64px; overflow: hidden; background-color: #fff; background-image: linear-gradient(90deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.86) 55%, rgba(255,255,255,0.7) 100%), url('brandkit/backgrounds/oxyfit-gym-wall.jpg'); background-position: center, center right; background-size: cover, cover; background-repeat: no-repeat, no-repeat; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
 .hero h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.035em; margin-top: 16px; }
 .hero-lede { margin-top: 20px; font-size: 1.15rem; color: var(--ink-2); max-width: 560px; }
@@ -489,4 +489,47 @@ body.lightbox-open { overflow: hidden; }
   .site-banner-card { flex-direction: column; align-items: stretch; }
   .site-banner-copy { padding: 0 4px 6px; min-width: 0; }
   .instagram-profile-fallback { flex-direction: column; align-items: flex-start; }
+}
+
+
+/* Brand kit page */
+.brand-hero { position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.86) 60%, rgba(255,255,255,0.68) 100%), url('brandkit/backgrounds/oxyfit-gym-wall.jpg') center / cover no-repeat; }
+.brand-hero p strong { color: var(--ink); }
+.brand-asset-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.brand-asset-card, .brand-token-card, .brand-download-card, .brand-reference-card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-sm); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.brand-asset-preview { border: 1px solid var(--line); border-radius: var(--radius); min-height: 104px; display: grid; place-items: center; padding: 12px; overflow: hidden; }
+.brand-asset-light { background: #fff; }
+.brand-asset-dark { background: var(--ink); }
+.brand-asset-light img, .brand-asset-dark img { max-height: 58px; width: auto; object-fit: contain; }
+.brand-asset-photo img { width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); }
+.brand-asset-card h3, .brand-token-card h3, .brand-download-card h3 { font-size: 0.98rem; }
+.brand-asset-card p, .brand-token-card p, .brand-download-card p { color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+.brand-downloads { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: auto; }
+.brand-downloads .text-link { font-size: 0.82rem; }
+.brand-reference-card { margin: 22px 0 0; }
+.brand-reference-card img { width: 100%; max-height: 420px; object-fit: contain; border-radius: var(--radius-sm); background: var(--bg-alt); }
+.brand-reference-card figcaption { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.brand-reference-card figcaption span { color: var(--muted); font-size: 0.9rem; }
+.brand-reference-card a, .brand-bg-card a { color: var(--brand); font-weight: 700; }
+.brand-token-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.brand-swatch { display: block; width: 100%; height: 64px; border-radius: var(--radius); border: 1px solid var(--line); }
+.brand-swatch-red { background: #DA092D; }
+.brand-swatch-ink { background: #0F172B; }
+.brand-swatch-light { background: #F8FAFC; }
+.brand-token-ico { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius); background: var(--brand-soft); color: var(--brand); }
+.brand-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.brand-bg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.brand-bg-card { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); }
+.brand-bg-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.brand-bg-card figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.brand-download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.brand-download-card { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.brand-download-card .card-ico { margin: 0; }
+.brand-download-card > div { flex: 1; min-width: 140px; }
+@media (max-width: 1080px) {
+  .brand-asset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .brand-token-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .brand-asset-grid, .brand-token-grid, .brand-photo-grid, .brand-bg-grid, .brand-download-grid { grid-template-columns: 1fr; }
 }

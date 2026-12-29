@@ -756,6 +756,7 @@ function oxyPublicFooter(): void {
         <h4>Resources</h4>
         <ul role="list">
           <li><a href="<?= oxyE(OXY_DOCS_URL) ?>">Documentation</a></li>
+          <li><a href="branding">Brand kit</a></li>
           <li><a href="<?= oxyE(OXY_DEMO_URL) ?>" target="_blank" rel="noopener">Live Demo</a></li>
           <li><a href="pricing#calculator">Branch calculator</a></li>
           <li><a href="pricing#faq">Pricing FAQ</a></li>
