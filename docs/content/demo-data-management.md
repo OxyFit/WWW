@@ -43,7 +43,7 @@ A scheduled run only recreates the demo batch when it is due, so running the cro
 
 ## Hosted demo tenant (`demo.oxyfit.app`)
 
-`demo.oxyfit.app` is an isolated OxyFit SaaS organisation (code `demo`, id `demo`) on the same application deployment as the tenant workspaces. It never serves the public website and never redirects to `oxyfit.org`. The demo host resolves to this organisation from the central domain configuration, so browsers and mobile clients see only demo-tenant branding and data.
+`demo.oxyfit.app` is an isolated OxyFit SaaS organisation (code `demo`, id `demo`) on the same application deployment as the tenant workspaces. It never serves the public website and never redirects to `oxyfit.org`. Once provisioned, the demo host resolves to this organisation from the central domain configuration, so browsers and mobile clients see only demo-tenant branding and data. On a fresh single-organisation install where the demo tenant has not been provisioned yet, `demo.oxyfit.app` falls back to the default organisation bound during setup; running the provisioning script claims the host for the isolated demo tenant.
 
 Provision or refresh it from the server CLI (requires an already-installed database):
 

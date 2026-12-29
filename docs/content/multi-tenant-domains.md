@@ -13,12 +13,14 @@ OxyFit separates its public website, documentation portal, legal policy site and
 | `www.oxyfit.app` | Legacy public host | `301` redirect to `https://www.oxyfit.org/` |
 | `docs.oxyfit.app` | Legacy docs host | `301` redirect to `https://docs.oxyfit.org/` (strips `/docs`) |
 | `oxyfit.app` | SaaS base / API | App shell, APIs and mobile config; designated public redirect only when enabled |
-| `demo.oxyfit.app` | Demo tenant | Resolves to the demo organisation and never redirects to the public site |
+| `demo.oxyfit.app` | Demo tenant | Resolves to the provisioned demo organisation (or the default organisation on a fresh install not yet provisioned with a demo tenant) and never redirects to the public site |
 | `cust1.oxyfit.app` | Customer tenant | Resolves to that customer's organisation and never redirects |
 | `app.oxyfit.app` | Hosted app host | Reserved platform app host |
 | Custom hostname | Customer-owned domain | Resolves through a validated host mapping |
 
 All hosts are validated against the central domain configuration and an explicit allowlist. Unknown or malformed hosts are rejected with `400`, which prevents host-header injection and cross-tenant leakage. `oxyfit.app` bare host redirects to the public site only when `OXYFIT_APEX_REDIRECT_TO_PUBLIC=1` is set; API and cron paths remain available for mobile clients.
+
+A fresh installation binds the default organisation to the host used during setup (or the optional Application URL host) via `oxyfitPersistDefaultTenantHost()`, so a new deployment works immediately on its own domain — including `demo.oxyfit.app`. If no demo tenant has been provisioned yet and the default tenant has no domain mapping, `demo.oxyfit.app` temporarily resolves to the default tenant; running `scripts/setup_demo_tenant.php` provisions the isolated `demo` organisation and claims the demo host.
 
 ## Central configuration
 

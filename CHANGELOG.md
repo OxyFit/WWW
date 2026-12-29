@@ -11,6 +11,7 @@ Repository: https://github.com/OxyFit/WWW — independently versioned, grouped b
 - Removed mobile app store badges from the footer; aligned typography, colour tokens and max 10px radius with Docs and Legal.
 - All public-facing Contact/Contact Us links resolve to https://www.oxyfit.org/contact; removed installation/setup-guide references from public pages.
 - Replaced header/footer logos, icons, favicons and social share image with the new OxyFit Brandkit assets (light/dark logo variants, SVG/PNG, app icon and ICO).
+- Documented fresh-install host binding for new deployments, including `demo.oxyfit.app` default-tenant fallback and isolated demo-tenant host takeover.
 
 ## [2.0.0] — 2026-12-25 — Ecosystem release 2026.12.25
 - Initial separated Public website release (enquiry-led pages, bug tracker, shared domain configuration).
