@@ -47,9 +47,11 @@ Every official OxyFit Brandkit asset ships with Core, Public, Docs and Legal and
 | Asset | File |
 | --- | --- |
 | Default member avatar | `/assets/brandkit/photography/user.jpg` |
-| OxyFit Strength Story | `/assets/brandkit/backgrounds/oxyfit-strength-story.jpg` |
-| OxyFit Strength | `/assets/brandkit/backgrounds/oxyfit-strength.jpg` |
-| OxyFit Studio | `/assets/brandkit/backgrounds/oxyfit-studio.jpg` |
+| OxyFit Ground | `/assets/brandkit/backgrounds/Oxyfit-Ground.png` |
+| OxyFit Strength Story | `/assets/brandkit/backgrounds/Oxyfit-Strength-Story.jpg` |
+| OxyFit Strength | `/assets/brandkit/backgrounds/Oxyfit-Strength.png` |
+| OxyFit Studio | `/assets/brandkit/backgrounds/Oxyfit-Studio.png` |
+| OxyFit Yoga | `/assets/brandkit/backgrounds/Oxyfit-Yoga.png` |
 
 The login screen uses the official OxyFit Studio background by default, and the public, docs and legal sites use the official OxyFit Strength Story/Strength/Studio backgrounds in their hero sections with the shared visual language. Only assets supplied in the OxyFit Brandkit are bundled.
 

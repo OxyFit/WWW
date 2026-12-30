@@ -10,7 +10,7 @@ Repository: https://github.com/OxyFit/WWW — independently versioned, grouped b
 - Rebuilt header/footer; footer logo enlarged ~40%; Documentation link, exact CONZEX copyright wording and CIN; legal links only in footer legal section.
 - Removed mobile app store badges from the footer; aligned typography, colour tokens and max 10px radius with Docs and Legal.
 - All public-facing Contact/Contact Us links resolve to https://www.oxyfit.org/contact; removed installation/setup-guide references from public pages.
-- Replaced header/footer logos, icons, favicons and metadata imagery with official OxyFit Brandkit source assets and bundled only the 17 Brandkit source files (three photography backgrounds, default avatar, logo preview reference, Excel invoice/payslip templates, PowerPoint template and Word proposal/letterhead templates); non-source background and social artwork was removed.
+- Replaced header/footer logos, icons, favicons and metadata imagery with official OxyFit Brandkit source assets and bundled only the 19 Brandkit source files (five official backgrounds, default avatar, logo preview reference, Excel invoice/payslip templates, PowerPoint template and Word proposal/letterhead templates); non-source background and social artwork was removed.
 - Added a downloadable **Brand kit** page at `/branding` (linked from footer Resources) and applied the official brand backgrounds, `#DA092D` / `#0F172B` tokens, Plus Jakarta Sans typography and maximum 10px radius.
 - Documented strict fresh-install FQDN requirements, Application Base URL auto-detection, the explicit **Is this a demo?** checkbox for `https://demo.oxyfit.app`, and `demo.oxyfit.app` exclusivity as the live demo workspace with sample data.
 

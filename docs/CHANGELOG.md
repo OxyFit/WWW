@@ -3,10 +3,11 @@
 Repository: https://github.com/OxyFit/Docs — independently versioned, grouped by ecosystem release.
 
 ## [Unreleased] — Ecosystem console, setup timeline, repair & clean reset
-- Documented the accessible 10-step collapsible setup timeline (completed steps collapse, active step expands, future steps remain gated, draft progress persists in session storage).
+- Documented the accessible 8-step collapsible setup timeline (completed steps collapse, active step expands, future steps remain gated, draft progress persists in session storage), with built-in accounts auto-provisioned using permanent `root`/`ROOT` and `admin`/`Administrator` identities, platform default passwords and case-insensitive sign-in aliases.
+- Updated Brandkit documentation to the five official backgrounds (Ground, Strength Story, Strength, Studio, Yoga) bundled with exact source filenames.
 - Documented the installed administrator-only ecosystem console at `/setup?force=1` for status, health checks, migrations, backups, releases/runs/logs, package deployment, verified restore and previous-release restore.
 - Documented non-destructive **Overwrite Repair & Update** (`REPAIR AND UPDATE`) with verified `pre_repair` backup, deployment lock, schema/table/database sync, optional staged release and preserved protected files/data/secrets/uploads.
-- Documented destructive **Clean Reset** (`CLEAN RESET ALL DATA`) requiring administrator session, CSRF, step-up, warning acknowledgement, verified `pre_reset` backup, early base-URL validation, table drop/recreate, account re-provisioning, generated-credential handling and preserved secrets/uploads.
+- Documented destructive **Clean Reset** (`CLEAN RESET ALL DATA`) requiring administrator session, CSRF, step-up, warning acknowledgement, verified `pre_reset` backup, early base-URL validation, table drop/recreate, built-in account re-provisioning with permanent identities and platform default passwords, credentials returned only when requested, and preserved secrets/uploads.
 - Clarified verified backup preservation and recovery guidance in the data and backup guide; all existing policy draft notices, historical pricing and `2.1.0` versions are unchanged.
 
 ## [2.1.0] — 2026-12-27 — Ecosystem release 2026.12.27
@@ -17,7 +18,7 @@ Repository: https://github.com/OxyFit/Docs — independently versioned, grouped 
 - Fixed stale home CTA link (pricing FAQ) and button styles.
 - Renamed the Docs header CTA to Contact Us and pointed all Contact links at https://www.oxyfit.org/contact; removed installation-wizard and setup-guide references.
 - Documented professional invoices/receipts with optional tax, staff payslips and referral/salesperson tracking.
-- Replaced Docs logos, icons, favicons and metadata imagery with official OxyFit Brandkit source assets, bundled only the 17 Brandkit source files (three photography backgrounds, default avatar, finance/presentation/Word templates and logo preview reference), applied the official brand hero background and linked downloads from the Branding guide and footer.
+- Replaced Docs logos, icons, favicons and metadata imagery with official OxyFit Brandkit source assets, bundled only the 19 Brandkit source files (five official backgrounds, default avatar, finance/presentation/Word templates and logo preview reference), applied the official brand hero background and linked downloads from the Branding guide and footer.
 - Documented Application Base URL auto-detection, the strict production FQDN requirement with the explicit **Is this a demo?** checkbox accepting only exactly `https://demo.oxyfit.app`, dynamic `appBaseUrl` usage and `demo.oxyfit.app` resolution to the provisioned demo tenant or an explicitly confirmed demo setup.
 
 ## [2.0.0] — 2026-12-26 — Ecosystem release 2026.12.25

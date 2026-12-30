@@ -90,7 +90,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Main */
 .docs-main { min-width: 0; max-width: 880px; }
 .docs-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
-.docs-hero { padding: 20px 20px 34px; border-radius: var(--radius); background-image: linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.88) 100%), url('../brandkit/backgrounds/oxyfit-strength-story.jpg'); background-position: center, center right; background-size: cover, cover; background-repeat: no-repeat, no-repeat; }
+.docs-hero { padding: 20px 20px 34px; border-radius: var(--radius); background-image: linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.88) 100%), url('../brandkit/backgrounds/Oxyfit-Strength-Story.jpg'); background-position: center, center right; background-size: cover, cover; background-repeat: no-repeat, no-repeat; }
 .docs-hero h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-top: 12px; }
 .docs-hero p { margin-top: 12px; color: var(--muted); font-size: 1.02rem; max-width: 640px; }
 .docs-hero-search { position: relative; max-width: 520px; margin-top: 24px; }

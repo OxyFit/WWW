@@ -10,9 +10,11 @@ $logoItems = [
     ['name' => 'Favicon', 'file' => 'icons/oxyfit-favicon.ico', 'png' => '', 'preview' => 'icons/oxyfit-favicon.ico', 'bg' => 'light'],
 ];
 $backgrounds = [
-    ['OxyFit Strength Story', 'backgrounds/oxyfit-strength-story.jpg'],
-    ['OxyFit Strength', 'backgrounds/oxyfit-strength.jpg'],
-    ['OxyFit Studio', 'backgrounds/oxyfit-studio.jpg'],
+    ['OxyFit Ground', 'backgrounds/Oxyfit-Ground.png'],
+    ['OxyFit Strength Story', 'backgrounds/Oxyfit-Strength-Story.jpg'],
+    ['OxyFit Strength', 'backgrounds/Oxyfit-Strength.png'],
+    ['OxyFit Studio', 'backgrounds/Oxyfit-Studio.png'],
+    ['OxyFit Yoga', 'backgrounds/Oxyfit-Yoga.png'],
 ];
 $templates = [
     ['Finance template — Invoice', 'Excel workbook', 'finance/oxyfit-invoice.xlsx', 'table_chart'],
