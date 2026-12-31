@@ -1,6 +1,6 @@
 ## API-first architecture
 
-OxyFit keeps business logic, authentication, authorisation, tenant resolution, database access, file handling, notifications, payments and reporting in the PHP backend so the web app and native mobile clients share one authoritative API surface. Presentation (the web shell and future native apps) consumes documented, versioned endpoints; no business rule should live only in a client.
+OxyFit keeps business logic, authentication, authorisation, tenant resolution, database access, file handling, notifications, payments and reporting in the PHP backend so the web app and any future native clients (iOS, Android, Windows or macOS — none has been built yet) share one authoritative API surface. Presentation (the web shell and future native apps) consumes documented, versioned endpoints; no business rule should live only in a client.
 
 ## Versioning and compatibility
 

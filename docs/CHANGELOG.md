@@ -3,11 +3,13 @@
 Repository: https://github.com/OxyFit/Docs — independently versioned, grouped by ecosystem release.
 
 ## [Unreleased] — Ecosystem console, setup timeline, repair & clean reset
-- Documented the accessible 8-step collapsible setup timeline (completed steps collapse, active step expands, future steps remain gated, draft progress persists in session storage), with built-in accounts auto-provisioned using permanent `root`/`ROOT` and `admin`/`Administrator` identities, platform default passwords and case-insensitive sign-in aliases.
+- Documented the accessible 8-step collapsible setup timeline (completed steps collapse, active step expands, future steps remain gated, draft progress persists in session storage), with built-in `root`/`ROOT` and `admin`/`Administrator` identities provisioned with passwords supplied during setup or generated at random, which must be changed at first sign-in (no fixed default passwords).
 - Updated Brandkit documentation to the five official backgrounds (Ground, Strength Story, Strength, Studio, Yoga) bundled with exact source filenames.
 - Documented the installed administrator-only ecosystem console at `/setup?force=1` for status, health checks, migrations, backups, releases/runs/logs, package deployment, verified restore and previous-release restore.
 - Documented non-destructive **Overwrite Repair & Update** (`REPAIR AND UPDATE`) with verified `pre_repair` backup, deployment lock, schema/table/database sync, optional staged release and preserved protected files/data/secrets/uploads.
-- Documented destructive **Clean Reset** (`CLEAN RESET ALL DATA`) requiring administrator session, CSRF, step-up, warning acknowledgement, verified `pre_reset` backup, early base-URL validation, table drop/recreate, built-in account re-provisioning with permanent identities and platform default passwords, credentials returned only when requested, and preserved secrets/uploads.
+- Documented destructive **Clean Reset** (`CLEAN RESET ALL DATA`) requiring administrator session, CSRF, step-up, warning acknowledgement, verified `pre_reset` backup, early base-URL validation, table drop/recreate, built-in account re-provisioning with supplied or randomly generated temporary passwords that must be changed at first sign-in, credentials returned only when requested, and preserved secrets/uploads.
+- Documented the ROOT-only Core upgrade workflow (version, dependency and database checks, verified backup, maintenance mode, migrations, cache reset, health checks, per-organisation migration status, failure reporting, rollback) and the recovery steps after a failed upgrade; corrected the Core minimum to PHP 8.0.
+- Clarified in the native-readiness guide that no iOS, Android, Windows or macOS app has been built yet; the versioned API is ready for future clients.
 - Clarified verified backup preservation and recovery guidance in the data and backup guide; all existing policy draft notices, historical pricing and `2.1.0` versions are unchanged.
 
 ## [2.1.0] — 2026-12-27 — Ecosystem release 2026.12.27

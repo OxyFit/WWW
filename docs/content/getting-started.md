@@ -38,7 +38,7 @@ Email reset links require SMTP to be configured by your Admin. After 10 wrong si
 
 ## Running OxyFit locally
 
-You need PHP 7.4 or newer (PHP 8 recommended).
+You need PHP 8.0 or newer (PHP 8.1+ recommended).
 
 - **macOS / Linux:** run `./start.sh` in the OxyFit folder.
 - **Windows:** double-click `start.bat`.

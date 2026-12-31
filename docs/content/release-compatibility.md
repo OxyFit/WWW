@@ -48,9 +48,33 @@ This page records the verified release history and compatibility matrix. Only re
 - Previously issued subscription snapshots keep their stored pricing version and amounts after later pricing configuration changes.
 - Public routes restored in `2.1.0`: `/product`, `/features`, `/services`, `/demo` and `/faq`, alongside Home, Pricing, About, Contact and Bug Tracker. The legacy `/solutions` URL now 301 redirects to `/services`. Duplicate legal pages (`/privacy`, `/terms`, `/cookie`) and unused `/company` and `/support` routes remain removed; legal policies are served from `legal.oxyfit.org`.
 
+## Upgrading Core
+
+Only a ROOT user can start a Core upgrade, from the deployment console. Uploading a release package requires ROOT and a fresh password confirmation; an uploaded package may then be applied automatically, on behalf of the ROOT user who uploaded it, once every check passes. Every upgrade runs the same sequence:
+
+1. **Version check** — the package must be newer than the installed version.
+2. **Dependency check** — PHP version, required extensions, database driver, writable directories and free disk space.
+3. **Database compatibility** — the migration catalog is validated; destructive migrations are refused and need a separately authorised maintenance operation.
+4. **Verified backup** — database, configuration and uploads are backed up and the backup is verified before anything changes.
+5. **Maintenance mode** — while the deployment lock is held, only ROOT and sign-in, status and deployment requests are served; everyone else sees a short "being upgraded" notice and scheduled jobs pause.
+6. **Database migration** — versioned, additive migrations run and are recorded.
+7. **Application upgrade** — release files are switched; customer configuration, secrets, uploads and backups are never overwritten.
+8. **Cache handling** — PHP's compiled-code cache is reset; browser assets are versioned per build.
+9. **Health checks** — files, schema, migrations, protected configuration and runtime are verified.
+10. **Organisation migration status** — each organisation is checked for a branch, an active administrator and its message templates.
+11. **Failure reporting** — every step's status and any error are recorded in the run history and the audit log.
+12. **Rollback** — if the file switch or health check fails, the previous release code is restored and health-checked automatically.
+
+### If an upgrade fails
+
+- **Stopped before files were switched** (validation, backup or migration failure): the live code is unchanged. Fix the reported error and run the upgrade again.
+- **Code rolled back automatically**: the previous release is running and was health-checked. The database is not restored automatically, because customer transactions may have been recorded since the backup; review the migration status in the run history before retrying.
+- **Rollback needs review**: the run is marked *requires recovery*. Restore the previous release from the deployment console; restore the verified pre-upgrade backup only after confirming that no newer transactions would be lost.
+- **Maintenance mode stuck**: maintenance is tied to the deployment lock and ends on its own when the lock lease expires (30 minutes by default). It also ends whenever the lock is released.
+
 ## Compatibility and hosting requirements
 
-- **Core** — PHP 8.1+ with MySQL 8 / MariaDB 10.4+ or SQLite for local testing; Apache, LiteSpeed or cPanel-compatible hosting. No Node server, Redis or Docker required.
+- **Core** — PHP 8.0+ (8.1+ recommended) with MySQL 8 / MariaDB 10.4+ or SQLite for local testing; Apache, LiteSpeed or cPanel-compatible hosting. No Node server, Redis or Docker required.
 - **Public / Docs / Legal** — static assets plus PHP 8.1+ front controllers for Docs/Legal; Apache/LiteSpeed with the bundled `.htaccess`. They require no database, build step, Node.js, Redis or daemon and do not duplicate Core business logic.
 - **Domains** — Public `www.oxyfit.org`, Docs `docs.oxyfit.org`, Legal `legal.oxyfit.org`, SaaS/demo `oxyfit.app` / `demo.oxyfit.app`; host validation and canonical redirects are enforced by the central domain configuration.
 
