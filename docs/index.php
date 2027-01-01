@@ -498,6 +498,7 @@ if ($topic) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0">
+  <link rel="stylesheet" href="<?= oxyDocsE($base) ?>/assets/oxyfit-tokens.css">
   <link rel="stylesheet" href="<?= oxyDocsE($base) ?>/assets/docs.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -653,9 +654,6 @@ if ($topic) {
         </div>
       </section>
 <?php elseif ($topic): ?>
-      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
-        <a href="<?= oxyDocsE($base) ?>/">Docs</a><span class="material-symbols-outlined">chevron_right</span><span><?= oxyDocsE($topic['categoryTitle'] ?? 'Guide') ?></span><span class="material-symbols-outlined">chevron_right</span><span aria-current="page"><?= oxyDocsE($topic['title']) ?></span>
-      </nav>
       <article class="docs-article">
         <header class="docs-article-head">
           <span class="docs-eyebrow"><span class="material-symbols-outlined"><?= oxyDocsE($topic['icon'] ?? 'article') ?></span> <?= oxyDocsE($topic['categoryTitle'] ?? 'Guide') ?></span>

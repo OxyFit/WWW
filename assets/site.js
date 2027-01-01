@@ -405,6 +405,12 @@
     });
     if (fieldOf('type')) fieldOf('type').addEventListener('change', syncDemoHints);
     syncDemoHints();
+    var contactStarted = false;
+    form.addEventListener('focusin', function () {
+      if (contactStarted) return;
+      contactStarted = true;
+      if (window.oxyfitAnalytics) window.oxyfitAnalytics.track('form_started', { form_id: 'contact' });
+    });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -449,6 +455,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (res) {
           if (res.ok && res.d.success) {
+            if (window.oxyfitAnalytics) window.oxyfitAnalytics.track('form_completed', { form_id: 'contact' });
             form.reset();
             syncDemoHints();
             showStatus('ok', res.d.message || 'Thank you. We will be in touch shortly.');

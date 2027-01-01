@@ -1,15 +1,15 @@
 /* OxyFit product website — shared design language (max corner radius 10px) */
 :root {
-  --brand: #DA092D;
-  --brand-dark: #a1031f;
-  --brand-soft: #fff1f2;
-  --ink: #0F172B;
-  --ink-2: #334155;
-  --muted: #64748b;
-  --line: #e2e8f0;
+  --brand: var(--oxy-brand, #DA092D);
+  --brand-dark: var(--oxy-brand-dark, #a1031f);
+  --brand-soft: var(--oxy-brand-soft, #fff1f2);
+  --ink: var(--oxy-ink, #0F172B);
+  --ink-2: var(--oxy-ink-2, #334155);
+  --muted: var(--oxy-muted, #64748b);
+  --line: var(--oxy-line, #e2e8f0);
   --bg: #ffffff;
-  --bg-alt: #f8fafc;
-  --radius: 10px;
+  --bg-alt: var(--oxy-surface-2, #f8fafc);
+  --radius: var(--oxy-radius, 10px);
   --radius-sm: 8px;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18);
@@ -55,7 +55,7 @@ button { font: inherit; cursor: pointer; }
 .eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
 
 /* Header */
-.site-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.94); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid transparent; transition: border-color 0.2s, box-shadow 0.2s; }
+.site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); transition: border-color 0.2s, box-shadow 0.2s; }
 .site-header.is-scrolled { border-bottom-color: var(--line); box-shadow: var(--shadow-sm); }
 .header-row { display: flex; align-items: center; gap: 24px; height: var(--header-h); }
 .brand { display: flex; align-items: center; flex-shrink: 0; }
@@ -90,7 +90,7 @@ button { font: inherit; cursor: pointer; }
 .mega-link small { display: block; font-size: 0.8rem; color: var(--muted); line-height: 1.45; margin-top: 2px; }
 .mega-ico { flex-shrink: 0; width: 38px; height: 38px; border-radius: var(--radius); display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
 .mega-link:hover .mega-ico { background: var(--brand); color: #fff; }
-.mega-aside { padding: 20px; border-radius: var(--radius); background: linear-gradient(160deg, #fff1f2, #fff 70%); border: 1px solid #fecdd3; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.mega-aside { padding: 20px; border-radius: var(--radius); background: var(--brand-soft); border: 1px solid #fecdd3; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .mega-aside h3 { font-size: 1.1rem; }
 .mega-aside p { font-size: 0.88rem; color: var(--ink-2); }
 .mega-scrim { position: fixed; inset: var(--header-h) 0 0 0; background: rgba(15, 23, 42, 0.18); opacity: 0; visibility: hidden; transition: opacity 0.18s; z-index: 40; }
@@ -183,7 +183,7 @@ a.biz-item:hover { border-color: var(--brand); background: var(--brand-soft); co
 .stat span { color: var(--muted); font-size: 0.9rem; }
 
 /* Page hero */
-.page-hero { padding: 64px 0 40px; background: radial-gradient(900px 360px at 80% -20%, rgba(218, 9, 45, 0.08), transparent 60%); }
+.page-hero { padding: 64px 0 40px; background: var(--bg-alt); }
 .page-hero h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; margin-top: 12px; max-width: 780px; }
 .page-hero p { margin-top: 16px; color: var(--ink-2); font-size: 1.1rem; max-width: 680px; }
 .page-hero.center { text-align: center; }
@@ -273,7 +273,7 @@ mark { background: #fef08a; color: inherit; padding: 0 2px; border-radius: 3px; 
 .faq details p { padding: 0 0 20px; color: var(--muted); }
 
 /* CTA */
-.cta-band { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 44px; border-radius: 10px; color: #fff; background: radial-gradient(600px 240px at 90% 0%, rgba(255, 255, 255, 0.18), transparent 60%), linear-gradient(135deg, var(--brand), #7f1d1d); }
+.cta-band { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 44px; border-radius: 10px; color: #fff; background: var(--ink); }
 .cta-band h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
 .cta-band p { margin-top: 8px; opacity: 0.9; }
 .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; flex-shrink: 0; }
@@ -351,7 +351,7 @@ mark { background: #fef08a; color: inherit; padding: 0 2px; border-radius: 3px; 
 .instagram-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .instagram-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
 .instagram-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: #fecdd3; }
-.instagram-thumb { position: relative; display: block; aspect-ratio: 1 / 1; background: linear-gradient(150deg, #fff1f2, #f8fafc); overflow: hidden; }
+.instagram-thumb { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--brand-soft); overflow: hidden; }
 .instagram-thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
 .instagram-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: #fda4af; }
 .instagram-fallback .material-symbols-outlined { font-size: 2.2rem; }

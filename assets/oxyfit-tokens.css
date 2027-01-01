@@ -1,0 +1,102 @@
+/*
+ * OxyFit official design tokens — shared by Core, WWW, Docs and Legal.
+ * This file is the canonical source; identical copies live in each product's asset folder:
+ *   public/assets/oxyfit-tokens.css, public/docs/assets/oxyfit-tokens.css, legal/assets/oxyfit-tokens.css
+ * Keep radius at or below 10px for every surface and control (pills/circles excepted).
+ */
+:root {
+  /* Brand & ink */
+  --oxy-brand: #DA092D;
+  --oxy-brand-dark: #A1031F;
+  --oxy-brand-soft: #FFF1F2;
+  --oxy-brand-line: #FECDD3;
+  --oxy-ink: #0F172B;
+  --oxy-ink-2: #334155;
+  --oxy-muted: #64748B;
+  --oxy-muted-2: #94A3B8;
+
+  /* Surfaces & borders */
+  --oxy-surface: #FFFFFF;
+  --oxy-surface-2: #F8FAFC;
+  --oxy-surface-3: #F1F5F9;
+  --oxy-line: #E2E8F0;
+  --oxy-line-strong: #CBD5E1;
+
+  /* Status */
+  --oxy-success: #047857;
+  --oxy-success-bg: #ECFDF5;
+  --oxy-warning: #B45309;
+  --oxy-warning-bg: #FFFBEB;
+  --oxy-danger: #B91C1C;
+  --oxy-danger-bg: #FEF2F2;
+  --oxy-info: #1D4ED8;
+  --oxy-info-bg: #EFF6FF;
+
+  /* Typography */
+  --oxy-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --oxy-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --oxy-text-xs: 0.75rem;
+  --oxy-text-sm: 0.8125rem;
+  --oxy-text-base: 0.9375rem;
+  --oxy-text-lg: 1.0625rem;
+  --oxy-text-xl: 1.3rem;
+  --oxy-text-2xl: 1.65rem;
+
+  /* Spacing scale */
+  --oxy-space-1: 4px;
+  --oxy-space-2: 8px;
+  --oxy-space-3: 12px;
+  --oxy-space-4: 16px;
+  --oxy-space-5: 20px;
+  --oxy-space-6: 24px;
+  --oxy-space-8: 32px;
+  --oxy-space-10: 40px;
+  --oxy-space-12: 48px;
+  --oxy-space-16: 64px;
+
+  /* Corners (maximum 10px) */
+  --oxy-radius-xs: 4px;
+  --oxy-radius-sm: 6px;
+  --oxy-radius-md: 8px;
+  --oxy-radius: 10px;
+  --oxy-radius-lg: 10px;
+  --oxy-radius-pill: 999px;
+
+  /* Subtle elevation */
+  --oxy-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --oxy-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --oxy-shadow-md: 0 12px 30px -14px rgba(15, 23, 42, 0.22);
+
+  /* Focus & motion */
+  --oxy-focus-ring: 0 0 0 3px rgba(218, 9, 45, 0.22);
+  --oxy-focus-outline: 2px solid #DA092D;
+  --oxy-transition: 140ms ease;
+
+  /* Shell dimensions */
+  --oxy-header-h: 56px;
+  --oxy-site-header-h: 72px;
+  --oxy-rail-w: 84px;
+  --oxy-sidebar-w: 280px;
+  --oxy-toc-w: 220px;
+  --oxy-flyout-w: 336px;
+
+  /* Responsive content widths */
+  --oxy-content-max: 1280px;
+  --oxy-prose-max: 820px;
+}
+
+/* Shared base conventions used where products opt into them. */
+.oxy-skip-link,
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--oxy-ink);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: var(--oxy-radius-md);
+  font-weight: 600;
+}
+.oxy-skip-link:focus,
+.skip-link:focus { left: 8px; }

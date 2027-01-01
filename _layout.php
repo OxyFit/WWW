@@ -11,6 +11,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === realpath(__FILE__)
 }
 
 require_once __DIR__ . '/_domains.php';
+require_once __DIR__ . '/../config/analytics.php';
 require_once __DIR__ . '/_alert_client.php';
 oxyfitAlertClientInstall('www');
 
@@ -516,10 +517,14 @@ function oxyPublicHeader(array $page): void {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0">
+  <link rel="stylesheet" href="assets/oxyfit-tokens.css">
   <link rel="stylesheet" href="assets/site.css">
   <script>document.documentElement.classList.add('js');</script>
+  <script src="assets/oxyfit-analytics.js" defer></script>
+<?= oxyfitRenderGtmHead('public') ?>
 </head>
 <body>
+<?= oxyfitRenderGtmNoscript('public') ?>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header" data-header>
