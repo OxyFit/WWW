@@ -11,6 +11,8 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === realpath(__FILE__)
 }
 
 require_once __DIR__ . '/_domains.php';
+require_once __DIR__ . '/_alert_client.php';
+oxyfitAlertClientInstall('www');
 
 // Host policy: when running inside the installed app use the central resolver; when the
 // public folder is deployed standalone validate against the central domain configuration.
