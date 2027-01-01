@@ -16,7 +16,7 @@ $shotGroups = [
             ['staff-trainers', 'Staff & trainers', 'Staff accounts, roles, branch assignments and designations.'],
             ['attendance', 'Member attendance', 'Daily check-ins with present, excused and absent states.'],
             ['payments-financials', 'Payments & finance', 'Collections, expenses, dues, receipts and six-month trends.'],
-            ['crm-enquiries', 'Enquiries & CRM', 'Lead pipeline, follow-ups and ownership from enquiry to admission.'],
+            ['crm-enquiries', 'Enquiries & CRM', 'Lead pipeline, follow-ups and ownership from enquiry to enrolment.'],
             ['helpdesk-support', 'Helpdesk & support', 'Ticket queues with status, priority, assignment and history.'],
             ['reports-exports', 'Reports & exports', 'Role-aware CSV, Excel and PDF exports with an audit trail.'],
         ],
@@ -75,7 +75,7 @@ $mobileShots = [
         <h2>From first enquiry to renewal</h2>
       </div>
       <div class="steps">
-        <div class="step reveal"><h3>Capture and admit</h3><p>Track enquiries in the CRM and convert them into admissions. Share an online admission form or import existing members.</p></div>
+        <div class="step reveal"><h3>Capture and enrol</h3><p>Track enquiries in the CRM and convert them into members. Share an online application form or import existing members.</p></div>
         <div class="step reveal"><h3>Run the day</h3><p>Mark attendance with QR check-in, manage classes and schedules, and keep staff and branches organised.</p></div>
         <div class="step reveal"><h3>Get paid accurately</h3><p>Verify UPI and bank transfers, reconcile payments, issue receipts or tax invoices and track dues with reminders.</p></div>
         <div class="step reveal"><h3>Keep everyone informed</h3><p>Send email and WhatsApp updates through configurable templates, automations and notifications.</p></div>
@@ -164,7 +164,7 @@ $mobileShots = [
       <article class="card reveal">
         <div class="card-ico"><span class="material-symbols-outlined">devices</span></div>
         <h3>Works everywhere</h3>
-        <p>Use OxyFit on desktop, tablet, laptop or phone. Member portals and admission forms work in any modern browser without installing anything.</p>
+        <p>Use OxyFit on desktop, tablet, laptop or phone. Member portals and application forms work in any modern browser without installing anything.</p>
       </article>
     </div>
   </section>

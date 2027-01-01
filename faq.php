@@ -8,8 +8,8 @@ $groups = [
     ['Can we move our existing member list?', 'Yes. Export your current list as a spreadsheet and import members from CSV. Send us the file and we will help during onboarding.'],
     ['How do subscriptions work?', 'Every module is included in your OxyFit workspace. The plan includes one branch; additional branches are paid add-ons. See the <a href="pricing">pricing page</a> for the live calculator, or <a href="demo">book a demo</a> / <a href="https://www.oxyfit.org/contact">contact us</a>.'],
   ],
-  'Members & admissions' => [
-    ['Can members apply online?', 'Yes. Share your public admission link; applicants fill in their details and documents, and staff approve or reject them in the Applications Console.'],
+  'Members & applications' => [
+    ['Can members apply online?', 'Yes. Share your public application link; applicants fill in their details and documents, and staff review them in the Applications Console.'],
     ['Do self sign-ups need approval?', 'Only accounts that members create themselves through public sign-up or single sign-on wait for approval. Accounts created by staff are approved immediately.'],
     ['Can we use our own wording for levels and members?', 'Yes. OxyFit adapts labels to your business type and lets you configure terminology, plans and levels.'],
     ['Can we run more than one branch?', 'Yes. Add branches, assign staff to them and use the branch selector to work with one branch or all permitted branches.'],

@@ -77,7 +77,7 @@ $highlight = array_slice($features, 0, 6);
       <div class="steps">
         <div class="step reveal"><h3>Tell us about your business</h3><p>Pick your business type. OxyFit sets the right wording, levels and defaults for you.</p></div>
         <div class="step reveal"><h3>Add branches and staff</h3><p>Add branches and invite staff with the right role for each person.</p></div>
-        <div class="step reveal"><h3>Bring members in</h3><p>Import your existing members from CSV or share the online admission form.</p></div>
+        <div class="step reveal"><h3>Bring members in</h3><p>Import your existing members from CSV or share the online application form.</p></div>
       </div>
     </div>
   </section>
@@ -108,10 +108,10 @@ $highlight = array_slice($features, 0, 6);
           <figcaption><strong>Administration dashboard</strong><span>Members, staff, revenue, expenses, dues and attendance at a glance.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
-          <a class="shot-frame" href="assets/img/screenshots/crm-enquiries.jpg" data-lightbox data-lightbox-title="Enquiries &amp; CRM" data-lightbox-caption="Track leads from first contact to admission with stage counts and follow-ups." aria-label="Open Enquiries &amp; CRM screenshot in full-screen viewer">
+          <a class="shot-frame" href="assets/img/screenshots/crm-enquiries.jpg" data-lightbox data-lightbox-title="Enquiries &amp; CRM" data-lightbox-caption="Track leads from first contact to enrolment with stage counts and follow-ups." aria-label="Open Enquiries &amp; CRM screenshot in full-screen viewer">
             <img src="assets/img/screenshots/crm-enquiries.jpg" alt="OxyFit enquiries and CRM pipeline with lead stages, follow-up dates and owners" width="1440" height="1024" loading="lazy" decoding="async">
           </a>
-          <figcaption><strong>Enquiries &amp; CRM</strong><span>Track leads from first contact to admission with stage counts and follow-ups.</span></figcaption>
+          <figcaption><strong>Enquiries &amp; CRM</strong><span>Track leads from first contact to enrolment with stage counts and follow-ups.</span></figcaption>
         </figure>
         <figure class="shot-card reveal">
           <a class="shot-frame" href="assets/img/screenshots/attendance.jpg" data-lightbox data-lightbox-title="Attendance" data-lightbox-caption="Daily check-ins by branch with present, excused and absent states." aria-label="Open Attendance screenshot in full-screen viewer">

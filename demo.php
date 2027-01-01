@@ -18,7 +18,7 @@ oxyPublicHeader(['file' => 'demo', 'active' => '', 'suffix' => 'Book a demo', 'd
           <h3 style="font-size:1.05rem;margin-bottom:6px">What we will cover</h3>
           <ul class="ticks" role="list">
             <li><span class="material-symbols-outlined">check_circle</span>Setting up your plans, fees and branches</li>
-            <li><span class="material-symbols-outlined">check_circle</span>Admissions, attendance and QR check-in</li>
+            <li><span class="material-symbols-outlined">check_circle</span>Applications, attendance and QR check-in</li>
             <li><span class="material-symbols-outlined">check_circle</span>Online payments, verification and GST receipts</li>
             <li><span class="material-symbols-outlined">check_circle</span>Enquiries, reminders and WhatsApp messages</li>
             <li><span class="material-symbols-outlined">check_circle</span>Roles for managers, front desk and trainers</li>
