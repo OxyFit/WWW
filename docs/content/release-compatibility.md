@@ -8,11 +8,13 @@ This page records the verified release history and compatibility matrix. Only re
 
 | Ecosystem release | Release date | Core | Public website | Docs | Legal site | Legal policy set |
 | --- | --- | --- | --- | --- | --- | --- |
-| `2026.12.27` (current) | 2026-12-27 | 2.1.0 | 2.1.0 | 2.1.0 | 2.1.0 | 2.1.0 |
+| `2027.01.02` (current) | 2027-01-02 | 2.2.0 | 2.1.0 | 2.1.0 | 2.1.0 | 2.1.0 |
+| `2026.12.27` | 2026-12-27 | 2.1.0 | 2.1.0 | 2.1.0 | 2.1.0 | 2.1.0 |
 | `2026.12.25` | 2026-12-25 | 2.0.0 | 2.0.0 | 2.0.0 | 1.0.0 | 1.0 (independent) |
 
 ### What belongs together
 
+- **Ecosystem release `2027.01.02`** — deploy Core `2.2.0` with Public Website `2.1.0`, Docs `2.1.0` and Legal Site `2.1.0` (Legal policy set `2.1.0`). Only Core changed in this release; the other three projects are unchanged and stay compatible.
 - **Ecosystem release `2026.12.27`** — deploy Core `2.1.0`, Public Website `2.1.0`, Docs `2.1.0` and Legal Site `2.1.0`. All four software versions and the displayed Legal policy set version are aligned at `2.1.0`; legal policies remain drafts pending qualified legal review.
 - **Ecosystem release `2026.12.25`** — previous verified release: Core `2.0.0`, Public Website `2.0.0`, Docs `2.0.0`, Legal Site `1.0.0` and Legal policy set `1.0`.
 - Each project updates independently; a fix to one project does not force a version bump in the other three. When two projects change together, they share a new ecosystem release identifier documented in this matrix.
@@ -25,6 +27,11 @@ This page records the verified release history and compatibility matrix. Only re
 - **Docs** displays the current documentation version and the verified project versions with the ecosystem release identifier on the documentation home.
 
 ## Release history
+
+### Ecosystem `2027.01.02` — 2027-01-02
+
+- **Core 2.2.0** — six-step setup wizard; separate application, ecosystem, build and schema versions with recorded upgrades; enquiry to member in one linked, race-safe step; refunds recorded on receipts; branch scope on customer invoice changes; PT bookings cannot overdraw a package; mandatory MFA for ROOT, tenant administrators and global managers; icon rail sidebar, role-specific home pages and aligned headers; user, branch and tenant timezones.
+- **Public Website, Docs and Legal Site** — unchanged at `2.1.0`.
 
 ### Ecosystem `2026.12.27` — 2026-12-27
 
@@ -42,6 +49,7 @@ This page records the verified release history and compatibility matrix. Only re
 
 ## Upgrade and migration requirements
 
+- **2.2.0:** additive columns only (`branches.timezone`, `users.timezone`, `financials.refundedAmount`, `financials.refundStatus`); no existing data is rewritten. After the upgrade every ROOT, tenant administrator and global manager without MFA must enrol an authenticator at their next sign-in; warn them beforehand and keep shell access for `scripts/reset_mfa.php` in case a device is lost.
 - No destructive database schema migration is required for `2.1.0`. Additive migrations extend invoices/receipts with tax snapshots, students and admissions with referral/salesperson attribution, and add referral bonus settings and records; existing members, subscriptions, invoices and snapshots remain compatible.
 - Platform pricing configuration is normalised with branch packages, pricing managers, fixed cycle prices, labels and version history defaults. Existing saved pricing configuration is preserved where present.
 - The branch additional-branch rate is not invented during upgrade. An authorised administrator or configured pricing manager must set the approved per-branch rate in **System → Platform Pricing** before multi-branch quotes can be calculated; single-branch base plans work immediately.
