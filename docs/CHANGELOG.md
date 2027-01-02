@@ -3,6 +3,7 @@
 Repository: https://github.com/OxyFit/Docs — independently versioned, grouped by ecosystem release.
 
 ## [Unreleased] — Ecosystem console, setup timeline, repair & clean reset
+- Documented Application Base URL acceptance of concrete HTTPS public tenant subdomains `https://<subdomain>.oxyfit.app` (apex, nested, non-HTTPS, literal `*` and reserved labels rejected) and demo provisioning that applies explicit `OXYFIT_DEMO_*_PASSWORD` values on idempotent re-runs, clears lockout state and always prints generated passwords.
 - Documented the accessible 8-step collapsible setup timeline (completed steps collapse, active step expands, future steps remain gated, draft progress persists in session storage), with built-in `root`/`ROOT` and `admin`/`Administrator` identities provisioned with passwords supplied during setup or generated at random, which must be changed at first sign-in (no fixed default passwords).
 - Updated Brandkit documentation to the five official backgrounds (Ground, Strength Story, Strength, Studio, Yoga) bundled with exact source filenames.
 - Documented the installed administrator-only ecosystem console at `/setup?force=1` for status, health checks, migrations, backups, releases/runs/logs, package deployment, verified restore and previous-release restore.

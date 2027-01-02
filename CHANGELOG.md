@@ -2,6 +2,10 @@
 
 Repository: https://github.com/OxyFit/WWW — independently versioned, grouped by ecosystem release.
 
+## [Unreleased]
+- Fixed standalone public deployment HTTP 500 by loading the self-contained `_analytics.php` helper instead of the workspace `config/analytics.php`; public GTM container isolation (`GTM-PRNT6C8R` only) is unchanged.
+- Updated tenancy and demo documentation: concrete HTTPS public tenant subdomains `https://<subdomain>.oxyfit.app` are accepted in Application Base URL (reserved/apex/nested hosts rejected), and demo provisioning now applies explicit env passwords on re-runs and always prints generated passwords.
+
 ## [2.1.0] — 2026-12-27 — Ecosystem release 2026.12.27
 - Restored historical pricing presentation: Monthly ₹1,799, 3 months ₹5,099 (Save 5%), 6 months ₹9,699 (Save 10%), Yearly ₹17,990 (2 months free); all features included; prices exclude GST.
 - Added backend-validated branch calculator with cycle, branch count, package and Enterprise enquiry states.

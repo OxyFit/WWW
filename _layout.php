@@ -11,7 +11,9 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === realpath(__FILE__)
 }
 
 require_once __DIR__ . '/_domains.php';
-require_once __DIR__ . '/../config/analytics.php';
+// Self-contained analytics helper: the public folder is also deployed standalone
+// without the workspace config/ directory (www.oxyfit.org).
+require_once __DIR__ . '/_analytics.php';
 require_once __DIR__ . '/_alert_client.php';
 oxyfitAlertClientInstall('www');
 

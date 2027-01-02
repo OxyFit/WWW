@@ -425,7 +425,29 @@ if (!function_exists('oxyfitValidateSetupHost')) {
             'demo.oxyfit.app',
         ]);
         if (in_array($host, $blockedHosts, true)) {
-            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'demo.oxyfit.app and reserved OxyFit public, docs, legal and app hosts cannot be used for a new installation. Enter your own production FQDN.'];
+            return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'demo.oxyfit.app and reserved OxyFit public, docs, legal and app hosts cannot be used for a new installation. Enter your own production FQDN or a public tenant subdomain such as https://studio.oxyfit.app.'];
+        }
+        // Public tenant subdomains under the SaaS wildcard (https://<subdomain>.oxyfit.app)
+        // are valid application base URLs. Apex, nested, reserved-label, non-HTTPS and
+        // other OxyFit platform hosts remain rejected.
+        $saasDomainForSetup = strtolower((string)($c['saasDomain'] ?? 'oxyfit.app')) ?: 'oxyfit.app';
+        $saasBasesForSetup = array_values(array_unique(array_filter([$saasDomainForSetup, 'oxyfit.app'], static function ($b) {
+            return is_string($b) && preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $b) === 1;
+        })));
+        $setupPlatformSubdomain = false;
+        foreach ($saasBasesForSetup as $saasBase) {
+            $saasSuffix = '.' . $saasBase;
+            if (substr($host, -strlen($saasSuffix)) !== $saasSuffix) continue;
+            $label = substr($host, 0, -strlen($saasSuffix));
+            if ($label === '' || strpos($label, '.') !== false) continue;
+            if (in_array($label, ['www', 'docs', 'legal', 'app', 'api', 'admin', 'static', 'cdn', 'mail'], true)) {
+                return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Reserved OxyFit platform hosts (www, docs, legal, app, api, admin, static, cdn, mail) cannot be used for a new installation. Enter your own production FQDN or a public tenant subdomain such as https://studio.oxyfit.app.'];
+            }
+            if ($scheme !== 'https') {
+                return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'OxyFit public tenant subdomains (https://*.oxyfit.app) require HTTPS. Enter https://' . $host . '.'];
+            }
+            $setupPlatformSubdomain = true;
+            break;
         }
         $platformRoots = array_values(array_unique(array_filter([
             strtolower((string)($c['saasDomain'] ?? '')),
@@ -440,9 +462,11 @@ if (!function_exists('oxyfitValidateSetupHost')) {
                 if ($pd !== '') $platformRoots[] = $pd;
             }
         }
-        foreach (array_unique($platformRoots) as $root) {
-            if ($host === $root || substr($host, -strlen('.' . $root)) === '.' . $root) {
-                return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Reserved OxyFit platform hosts (including demo.oxyfit.app, www, docs, legal and tenant hosts) cannot be used for a new installation. Enter your own production FQDN.'];
+        if (!$setupPlatformSubdomain) {
+            foreach (array_unique($platformRoots) as $root) {
+                if ($host === $root || substr($host, -strlen('.' . $root)) === '.' . $root) {
+                    return ['valid' => false, 'host' => '', 'url' => '', 'error' => 'Reserved OxyFit platform hosts (including demo.oxyfit.app, www, docs, legal, apex and nested hosts) cannot be used for a new installation. Enter your own production FQDN or a public tenant subdomain such as https://studio.oxyfit.app.'];
+                }
             }
         }
         foreach ($labels as $label) {
